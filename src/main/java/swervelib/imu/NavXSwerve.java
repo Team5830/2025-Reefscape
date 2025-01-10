@@ -2,7 +2,7 @@ package swervelib.imu;
 
 import static edu.wpi.first.units.Units.DegreesPerSecond;
 
-import com.kauailabs.navx.frc.AHRS;
+import com.kauailabs.navx.frc.AHRS; 
 //import com.studica.frc.AHRS;
 //import com.studica.frc.AHRS.NavXComType;
 import edu.wpi.first.wpilibj.I2C;
