@@ -3,7 +3,6 @@
     "front": 17.25,
     "left": 17.25
   },
-  "absoluteEncoderOffset": 277,
   "drive": {
     "type": "sparkmax",
     "id": 1,
@@ -13,10 +12,6 @@
     "type": "sparkmax",
     "id": 2,
     "canbus": 2
-  },
-  "conversionFactor": {
-    "angle": 360,
-    "drive": 0.048473
   },
   "encoder": {
     "type": "attached",

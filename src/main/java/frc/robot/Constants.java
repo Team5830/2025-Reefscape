@@ -13,7 +13,25 @@ package frc.robot;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
+  public static final class DriveTrain {
+    public static final double maxSpeed = 3.0; // 4 meters per second
+    public static final double wheelDiameterInches = 4.0;
+    public static final double wheelCircumferenceInches = wheelDiameterInches * Math.PI; // 12.5;
+    public static final double driveGearRatio = 6.55; //Check Pinion: 10t, Central Gear: 42t:30t, Second Stage: 16t: total 6.72
+    public static final double driveEncoderFactor = (wheelCircumferenceInches*2.54/100)/driveGearRatio; //Value used in JSON swerve config
+    public static final double angleGearRatio = 13.37; 
+  }
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
   }
+
+  public static final class controller {
+    public static final int xboxPort = 0;
+    public static final int flyskyPort = 1;
+
+    public static final double xRateLimit = 20;
+    public static final double yRateLimit = 20;
+    public static final double rotRateLimit = 2;
+
+    }
 }
