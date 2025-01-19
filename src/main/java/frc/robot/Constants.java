@@ -26,14 +26,14 @@ public final class Constants {
   }
 
   public static final class controller {
-    public static final int xboxPort = 0;
-    public static final int flyskyPort = 1;
+    public static final int xboxPort = 1;
+    public static final int flyskyPort = 0;
 
     public static final double xRateLimit = 20;
     public static final double yRateLimit = 20;
     public static final double rotRateLimit = 2;
-    public static final double LEFT_X_DEADBAND = 0.1;
-    public static final double LEFT_Y_DEADBAND = 0.1;
+    public static final double LEFT_X_DEADBAND = 0.01;
+    public static final double LEFT_Y_DEADBAND = 0.01;
 
     }
 }

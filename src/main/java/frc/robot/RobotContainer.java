@@ -49,9 +49,10 @@ public class RobotContainer {
         () -> -flyskyController.getRawAxis(5),
         () -> -flyskyController.getRawAxis(4));
     Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
-      () -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+      () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
       () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-      () -> flyskyController.getRawAxis(2)
+      () -> -flyskyController.getRawAxis(5),
+      () -> flyskyController.getRawAxis(4)
       );
 
     m_swerveDrive.setDefaultCommand(

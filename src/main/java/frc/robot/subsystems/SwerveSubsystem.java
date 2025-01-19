@@ -576,14 +576,15 @@ public class SwerveSubsystem extends SubsystemBase
    * @param rotation     Rotation as a value between [-1, 1] converted to radians.
    * @return Drive command.
    */
-  public Command simDriveCommand(DoubleSupplier translationX, DoubleSupplier translationY, DoubleSupplier rotation)
+  public Command simDriveCommand(DoubleSupplier translationX, DoubleSupplier translationY, DoubleSupplier rotationX, DoubleSupplier rotationY)
   {
     // swerveDrive.setHeadingCorrection(true); // Normally you would want heading correction for this kind of control.
     return run(() -> {
       // Make the robot move
       driveFieldOriented(swerveDrive.swerveController.getTargetSpeeds(translationX.getAsDouble(),
                                                                       translationY.getAsDouble(),
-                                                                      rotation.getAsDouble() * Math.PI,
+                                                                      rotationX.getAsDouble(),
+                                                                      rotationY.getAsDouble(),
                                                                       swerveDrive.getOdometryHeading().getRadians(),
                                                                       Constants.DriveTrain.maxSpeed));
     });
