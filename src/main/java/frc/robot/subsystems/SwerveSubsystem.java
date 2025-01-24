@@ -105,9 +105,9 @@ public class SwerveSubsystem extends SubsystemBase
     try
     {
       swerveDrive = new SwerveParser(directory).createSwerveDrive(Constants.DriveTrain.maxSpeed,
-        new Pose2d(new Translation2d(Meter.of(1),
-        Meter.of(4)),
-        Rotation2d.fromDegrees(0)));
+        new Pose2d(new Translation2d(Meter.of(7.645),
+        Meter.of(7.158)),
+        Rotation2d.fromDegrees(-177.6)));
       // Alternative method if you don't want to supply the conversion factor via JSON files.
       // swerveDrive = new SwerveParser(directory).createSwerveDrive(maximumSpeed, angleConversionFactor, driveConversionFactor);
     } catch (Exception e)
@@ -139,11 +139,12 @@ public class SwerveSubsystem extends SubsystemBase
    */
   public SwerveSubsystem(SwerveDriveConfiguration driveCfg, SwerveControllerConfiguration controllerCfg)
   {
+    
     swerveDrive = new SwerveDrive(driveCfg,
                                   controllerCfg,
                                   Constants.DriveTrain.maxSpeed,
-                                  new Pose2d(new Translation2d(Meter.of(2), Meter.of(0)),
-                                             Rotation2d.fromDegrees(0)));
+                                  new Pose2d(new Translation2d(Meter.of(10.031), Meter.of(1.098)),
+                                             Rotation2d.fromDegrees(1.316)));
   }
 
   /**
@@ -411,7 +412,7 @@ public class SwerveSubsystem extends SubsystemBase
     return SwerveDriveTest.generateSysIdCommand(
         SwerveDriveTest.setDriveSysIdRoutine(
             new Config(),
-            this, swerveDrive, 12),
+            this, swerveDrive, 12, false),
         3.0, 5.0, 3.0);
   }
 
@@ -611,6 +612,12 @@ public class SwerveSubsystem extends SubsystemBase
     swerveDrive.resetOdometry(initialHolonomicPose);
   }
 
+    //Add for PathPlanner
+  public void resetPose(Pose2d initialHolonomicPose)
+  {
+    swerveDrive.resetOdometry(initialHolonomicPose);
+  }
+
   /**
    * Gets the current pose (position and rotation) of the robot, as reported by odometry.
    *
@@ -756,6 +763,14 @@ public class SwerveSubsystem extends SubsystemBase
    * @return A {@link ChassisSpeeds} object of the current velocity
    */
   public ChassisSpeeds getRobotVelocity()
+  {
+    return swerveDrive.getRobotVelocity();
+  }
+
+  /**
+   added for PathPlanner
+   */
+  public ChassisSpeeds getRobotRelativeSpeeds()
   {
     return swerveDrive.getRobotVelocity();
   }
