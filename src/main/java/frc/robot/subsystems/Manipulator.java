@@ -52,7 +52,9 @@ import swervelib.parser.PIDFConfig;
 import swervelib.telemetry.SwerveDriveTelemetry;
 import com.revrobotics.RelativeEncoder;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj.Servo;
+import edu.wpi.first.wpilibj.I2C;
+import edu.wpi.first.wpilibj.util.Color;
+import com.revrobotics.ColorSensorV3;
 
 public class Manipulator extends SubsystemBase {
     SparkFlex rightmotor;
@@ -61,6 +63,7 @@ public class Manipulator extends SubsystemBase {
     SparkFlexConfig leftconfig;
     RelativeEncoder enrider;
     RelativeEncoder lenroder;
+    public boolean ismanipon = false;
     
     public Manipulator(){
         try{
@@ -73,16 +76,32 @@ public class Manipulator extends SubsystemBase {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
         }
     }
+
     public Command Intake(){
         return runOnce(
             ()-> {
             rightmotor.setVoltage(12*.2);
             leftmotor.setVoltage(-12*.2);
-    });}
+            ismanipon = true;});}
+    public Command HalfIntake(){
+        return runOnce(
+            ()-> {
+                rightmotor.setVoltage(12*.2/2);
+                leftmotor.setVoltage(-12*.2/2);
+                ismanipon=true;});}
+    public Command TroughScore(){
+        return runOnce(
+            ()-> {
+                rightmotor.setVoltage(12*.2);
+                leftmotor.setVoltage(12*.2/2);
+            });}
     public Command NoRunRun(){
         return runOnce(
             ()-> {
             rightmotor.setVoltage(0);
             leftmotor.setVoltage(0);
-    });}
+            ismanipon = false;});}
+    public boolean getManipState(){
+        return ismanipon;
+    }
 }
