@@ -71,7 +71,7 @@ public class SwerveSubsystem extends SubsystemBase
   /**
    * Enable vision odometry updates while driving.
    */
-  private final boolean             visionDriveTest     = false;
+  private final boolean             visionDriveTest     = true;
   /**
    * PhotonVision class to keep an accurate odometry.
    */
@@ -158,7 +158,8 @@ public class SwerveSubsystem extends SubsystemBase
   @Override
   public void periodic()
   {
-    // When vision is enabled we must manually update odometry in SwerveDrive
+    swerveDrive.updateOdometry();
+    // When vision is enabled we must manually update odometry in SwerveDrive  
     if (visionDriveTest)
     {
       swerveDrive.updateOdometry();
