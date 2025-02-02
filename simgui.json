@@ -3,29 +3,31 @@
     "types": {
       "/FMSInfo": "FMSInfo",
       "/SmartDashboard/Alerts": "Alerts",
+      "/SmartDashboard/Auto Chooser": "String Chooser",
       "/SmartDashboard/Encoders": "Alerts",
+      "/SmartDashboard/Extend": "Command",
       "/SmartDashboard/Field": "Field2d",
       "/SmartDashboard/IMU": "Alerts",
       "/SmartDashboard/JSON": "Alerts",
       "/SmartDashboard/Motors": "Alerts",
-      "/SmartDashboard/Swerve Drive": "Alerts",
-      "/SmartDashboard/navX-Sensor[4]": "Gyro"
+      "/SmartDashboard/Retract": "Command",
+      "/SmartDashboard/Swerve Drive": "Alerts"
     }
   },
   "NetworkTables": {
-    "Persistent Values": {
-      "open": false
-    },
     "retained": {
-      ".schema": {
+      "SmartDashboard": {
         "open": true
       }
     },
     "transitory": {
-      "PathPlanner": {
+      "LiveWindow": {
         "open": true
       },
-      "swerve": {
+      "Shuffleboard": {
+        "open": true
+      },
+      "SmartDashboard": {
         "open": true
       }
     }
@@ -38,6 +40,15 @@
       "open": true
     },
     "Server": {
+      "open": true
+    },
+    "photonvision@1": {
+      "Publishers": {
+        "open": true
+      },
+      "open": true
+    },
+    "shuffleboard@1": {
       "Publishers": {
         "open": true
       },
