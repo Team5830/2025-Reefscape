@@ -4,15 +4,15 @@
 
 package frc.robot;
 
+import frc.robot.Constants.*;
 import frc.robot.Constants.OperatorConstants;
-import frc.robot.commands.Autos;
-import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.ExampleSubsystem;
 import swervelib.SwerveDrive;
 
 import java.io.File;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -21,6 +21,9 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import frc.robot.commands.*;
+import frc.robot.subsystems.*;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.SwerveSubsystem;
@@ -40,6 +43,7 @@ public class RobotContainer {
   private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
   private final SendableChooser<Command> autoChooser;
   private final Release m_release = new Release();
+  private final Manipulator m_manip = new Manipulator();
   // Replace with CommandPS4Controller or CommandJoystick if needed
  // private final CommandXboxController m_driverController =
  //     new CommandXboxController(OperatorConstants.kDriverControllerPort);
@@ -65,6 +69,12 @@ public class RobotContainer {
         () -> -flyskyController.getRawAxis(5),
         () -> flyskyController.getRawAxis(4)
       );
+      SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
+      SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
+      SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
+      NamedCommands.registerCommand("Run Intake", new IntakeCommand(m_manip));
+      NamedCommands.registerCommand("Basic Score", new BasicScore(m_manip));
+      NamedCommands.registerCommand("Trough Score", new TroughScore(m_manip));
 
     m_swerveDrive.setDefaultCommand(
       !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);

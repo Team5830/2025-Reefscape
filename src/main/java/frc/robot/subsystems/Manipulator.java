@@ -11,6 +11,7 @@ import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import edu.wpi.first.wpilibj.DigitalInput;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -52,6 +53,7 @@ import swervelib.parser.PIDFConfig;
 import swervelib.telemetry.SwerveDriveTelemetry;
 import com.revrobotics.RelativeEncoder;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.I2C;
 import edu.wpi.first.wpilibj.util.Color;
 import com.revrobotics.ColorSensorV3;
@@ -137,12 +139,15 @@ public class Manipulator extends SubsystemBase {
     SparkFlexConfig leftconfig;
     RelativeEncoder enrider;
     RelativeEncoder lenroder;
+    public DigitalInput coralsensor;
+    public Debouncer m_debouncer;
     public boolean ismanipon = false;
+    public double manispeed = Constants.manipulator.manispeed;
     
     public Manipulator(){
         try{
-            rightmotor = new SparkFlex(Constants.Manipulator.rightmotorchannel, MotorType.kBrushless);
-            leftmotor = new SparkFlex(Constants.Manipulator.leftmotorchannel, MotorType.kBrushless);
+            rightmotor = new SparkFlex(Constants.manipulator.rightmotorchannel, MotorType.kBrushless);
+            leftmotor = new SparkFlex(Constants.manipulator.leftmotorchannel, MotorType.kBrushless);
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
 
@@ -154,28 +159,40 @@ public class Manipulator extends SubsystemBase {
     public Command Intake(){
         return runOnce(
             ()-> {
-            rightmotor.setVoltage(12*.2);
-            leftmotor.setVoltage(-12*.2);
+            rightmotor.setVoltage(manispeed);
+            leftmotor.setVoltage(-manispeed);
             ismanipon = true;});}
     public Command HalfIntake(){
         return runOnce(
             ()-> {
-                rightmotor.setVoltage(12*.2/2);
-                leftmotor.setVoltage(-12*.2/2);
+                rightmotor.setVoltage(manispeed/2);
+                leftmotor.setVoltage(-manispeed/2);
                 ismanipon=true;});}
     public Command TroughScore(){
         return runOnce(
             ()-> {
-                rightmotor.setVoltage(12*.2);
-                leftmotor.setVoltage(12*.2/2);
-            });}
+                rightmotor.setVoltage(manispeed);
+                leftmotor.setVoltage(manispeed/2);
+                ismanipon = true;});}
     public Command NoRunRun(){
         return runOnce(
             ()-> {
             rightmotor.setVoltage(0);
             leftmotor.setVoltage(0);
             ismanipon = false;});}
+    public Command ReverseManip(){
+        return runOnce(
+            ()-> {
+            rightmotor.setVoltage(-manispeed);
+            leftmotor.setVoltage(manispeed);
+            ismanipon = true;});}
     public boolean getManipState(){
         return ismanipon;
     }
+    public boolean coralSensorIsDetected(){
+        return m_debouncer.calculate(!coralsensor.get());
+     }
+     public boolean coralSensorIsNotDetected(){
+        return m_debouncer.calculate(coralsensor.get());
+     }
 }
