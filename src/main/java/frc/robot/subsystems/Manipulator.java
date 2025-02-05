@@ -28,30 +28,11 @@ import swervelib.telemetry.SwerveDriveTelemetry;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import com.revrobotics.AbsoluteEncoder;
-import com.revrobotics.REVLibError;
-import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.SparkBase.ControlType;
-import com.revrobotics.spark.SparkBase.PersistMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
-import com.revrobotics.spark.ClosedLoopSlot;
-import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
-import com.revrobotics.spark.config.SparkMaxConfig;
-import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
-import java.util.function.Supplier;
-import swervelib.encoders.SwerveAbsoluteEncoder;
-import swervelib.parser.PIDFConfig;
-import swervelib.telemetry.SwerveDriveTelemetry;
-import com.revrobotics.RelativeEncoder;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.I2C;
@@ -139,10 +120,10 @@ public class Manipulator extends SubsystemBase {
     SparkFlexConfig leftconfig;
     RelativeEncoder enrider;
     RelativeEncoder lenroder;
-    public DigitalInput coralsensor;
-    public Debouncer m_debouncer;
-    public boolean ismanipon = false;
-    public double manispeed = Constants.manipulator.manispeed;
+    DigitalInput coralsensor;
+    Debouncer m_debouncer;
+    boolean ismanipon = false;
+    double manispeed = Constants.manipulator.manispeed;
     
     public Manipulator(){
         try{
@@ -150,6 +131,7 @@ public class Manipulator extends SubsystemBase {
             leftmotor = new SparkFlex(Constants.manipulator.leftmotorchannel, MotorType.kBrushless);
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
+            coralsensor = new DigitalInput(Constants.manipulator.proximitysensorport);
 
         } catch (RuntimeException ex) {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
@@ -161,38 +143,55 @@ public class Manipulator extends SubsystemBase {
             ()-> {
             rightmotor.setVoltage(manispeed);
             leftmotor.setVoltage(-manispeed);
-            ismanipon = true;});}
+            ismanipon = true;
+          });
+      }
+    
     public Command HalfIntake(){
         return runOnce(
             ()-> {
                 rightmotor.setVoltage(manispeed/2);
                 leftmotor.setVoltage(-manispeed/2);
-                ismanipon=true;});}
+                ismanipon=true;
+              });
+      }
+
     public Command TroughScore(){
         return runOnce(
             ()-> {
                 rightmotor.setVoltage(manispeed);
                 leftmotor.setVoltage(manispeed/2);
-                ismanipon = true;});}
+                ismanipon = true;
+              });
+      }
+
     public Command NoRunRun(){
         return runOnce(
             ()-> {
-            rightmotor.setVoltage(0);
-            leftmotor.setVoltage(0);
-            ismanipon = false;});}
+                rightmotor.setVoltage(0);
+                leftmotor.setVoltage(0);
+                ismanipon = false;
+                });
+      }
+
     public Command ReverseManip(){
         return runOnce(
             ()-> {
-            rightmotor.setVoltage(-manispeed);
-            leftmotor.setVoltage(manispeed);
-            ismanipon = true;});}
+              rightmotor.setVoltage(-manispeed);
+              leftmotor.setVoltage(manispeed);
+              ismanipon = true;
+            });
+      }
+
     public boolean getManipState(){
         return ismanipon;
     }
+
     public boolean coralSensorIsDetected(){
         return m_debouncer.calculate(!coralsensor.get());
-     }
-     public boolean coralSensorIsNotDetected(){
+    }
+
+    public boolean coralSensorIsNotDetected(){
         return m_debouncer.calculate(coralsensor.get());
-     }
+    }
 }
