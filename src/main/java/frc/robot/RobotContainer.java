@@ -4,8 +4,9 @@
 
 package frc.robot;
 
-import frc.robot.Constants.*;
 import frc.robot.Constants.OperatorConstants;
+import frc.robot.commands.Autos;
+import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.ExampleSubsystem;
 import swervelib.SwerveDrive;
 
@@ -38,54 +39,21 @@ import frc.robot.subsystems.Release;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
   private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
-  //private final CommandXboxController xboxController = new CommandXboxController(Constants.controller.xboxPort);
+  private final CommandXboxController xboxController = new CommandXboxController(Constants.controller.xboxPort);
   private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
   private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
-  private final SendableChooser<Command> autoChooser;
-  private final Release m_release = new Release();
-  private final Manipulator m_manip = new Manipulator();
+
   // Replace with CommandPS4Controller or CommandJoystick if needed
- // private final CommandXboxController m_driverController =
- //     new CommandXboxController(OperatorConstants.kDriverControllerPort);
+  private final CommandXboxController m_driverController =
+      new CommandXboxController(OperatorConstants.kDriverControllerPort);
 
-
-  
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
-    
-    autoChooser = AutoBuilder.buildAutoChooser();
-    // Another option that allows you to specify the default auto by its name
-    // autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
-    SmartDashboard.putData("Auto Chooser", autoChooser);
-
-     Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
-        () -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> -flyskyController.getRawAxis(5),
-        () -> -flyskyController.getRawAxis(4));
-      Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
-        () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> -flyskyController.getRawAxis(5),
-        () -> flyskyController.getRawAxis(4)
-      );
-      SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
-      SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
-      SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
-      NamedCommands.registerCommand("Run Intake", new IntakeCommand(m_manip));
-      NamedCommands.registerCommand("Basic Score", new BasicScore(m_manip));
-      NamedCommands.registerCommand("Trough Score", new TroughScore(m_manip));
-
-    m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
-  
-/*
-      m_swerveDrive.setDefaultCommand(m_swerveDrive.driveCommand(
+      /*m_swerveDrive.setDefaultCommand(m_swerveDrive.driveCommand(
         () -> -flyskyController.getRawAxis(0),
         () -> -flyskyController.getRawAxis(1),
         () -> flyskyController.getRawAxis(3) / 3) 
-      );
-       */
+      );*/
 
       // Configure the trigger bindings
     configureBindings();
@@ -104,11 +72,10 @@ public class RobotContainer {
     // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
     new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
-        SmartDashboard.putData("Extend", m_release.Extend());
-        SmartDashboard.putData("Retract", m_release.Retract());
+
     // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
     // cancelling on release.
-    //m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
+    m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
   }
 
   /**
@@ -117,8 +84,7 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    
-    return autoChooser.getSelected();
-    
+    // An example command will be run in autonomous
+    return Autos.exampleAuto(m_exampleSubsystem);
   }
 }
