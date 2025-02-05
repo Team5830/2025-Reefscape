@@ -19,6 +19,8 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 import java.util.function.Supplier;
 import swervelib.encoders.SparkMaxAnalogEncoderSwerve;
 import swervelib.encoders.SparkMaxEncoderSwerve;
@@ -38,6 +40,7 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.I2C;
 import edu.wpi.first.wpilibj.util.Color;
 import com.revrobotics.ColorSensorV3;
+import edu.wpi.first.wpilibj.RobotBase;
 
 //Example Code for color sensor 
 /**
@@ -132,6 +135,7 @@ public class Manipulator extends SubsystemBase {
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
             coralsensor = new DigitalInput(Constants.manipulator.proximitysensorport);
+            m_debouncer = new Debouncer(0.1, Debouncer.DebounceType.kBoth);
 
         } catch (RuntimeException ex) {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
@@ -188,10 +192,15 @@ public class Manipulator extends SubsystemBase {
     }
 
     public boolean coralSensorIsDetected(){
-        return m_debouncer.calculate(!coralsensor.get());
+       return m_debouncer.calculate(!coralsensor.get());
     }
 
     public boolean coralSensorIsNotDetected(){
         return m_debouncer.calculate(coralsensor.get());
+    }
+
+    @Override
+    public void periodic() {
+        SmartDashboard.putBoolean("Coral Sensor",coralSensorIsDetected());
     }
 }

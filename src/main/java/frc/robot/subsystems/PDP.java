@@ -39,8 +39,8 @@ public class PDP extends SubsystemBase {
         pdp.setSwitchableChannel(false);
     }
     
-      @Override
-      public void periodic() {
+    @Override
+    public void periodic() {
         SmartDashboard.putNumber("PDP Current",TotalCurrent());
         SmartDashboard.putNumber("PDP Volts",Voltage());
         SmartDashboard.putNumber("PDP Temp.", Temperature());

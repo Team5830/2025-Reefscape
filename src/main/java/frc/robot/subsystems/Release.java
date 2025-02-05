@@ -18,7 +18,7 @@ public class Release extends SubsystemBase {
     public DigitalInput coralSensor;
     private Debouncer m_debounce; 
   public Release() {
-    coralSensor = new DigitalInput(0);
+    coralSensor = new DigitalInput(1);
     m_debounce = new Debouncer(0.1, Debouncer.DebounceType.kBoth);
     tray_servo = new Servo(1);
     tray_servo.setBoundsMicroseconds(2000, 1800, 1500, 1200, 1000);
