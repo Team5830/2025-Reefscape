@@ -24,10 +24,11 @@ public final class Constants {
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
   }
-  public static class Manipulator{
+  public static final class manipulator{
     public static final int rightmotorchannel = 11;
     public static final int leftmotorchannel = 12;
-    
+    public static final double manispeed = 12*.2;
+    public static final int proximitysensorport = 0;
   }
 
   public static final class controller {
@@ -42,6 +43,7 @@ public final class Constants {
     
 
     }
+
     public static class Elevator{
       public static final int rightmotor = 9;
       public static final int leftmotor = 10;
