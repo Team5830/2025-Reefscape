@@ -40,6 +40,14 @@ public final class Constants {
     public static final double rotRateLimit = 2;
     public static final double LEFT_X_DEADBAND = 0.01;
     public static final double LEFT_Y_DEADBAND = 0.01;
+    
 
     }
+
+    public static class Elevator{
+      public static final int rightmotor = 9;
+      public static final int leftmotor = 10;
+      public static final double softlimitlimit = 50;
+  }
 }
+
