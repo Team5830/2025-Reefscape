@@ -123,8 +123,10 @@ public class Manipulator extends SubsystemBase {
     SparkFlexConfig leftconfig;
     RelativeEncoder enrider;
     RelativeEncoder lenroder;
-    DigitalInput coralsensor;
-    Debouncer m_debouncer;
+    DigitalInput coralsensor1;
+    Debouncer m_debouncer1;
+    DigitalInput coralsensor2;
+    Debouncer m_debouncer2;
     boolean ismanipon = false;
     double manispeed = Constants.manipulator.manispeed;
     
@@ -134,9 +136,10 @@ public class Manipulator extends SubsystemBase {
             leftmotor = new SparkFlex(Constants.manipulator.leftmotorchannel, MotorType.kBrushless);
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
-            coralsensor = new DigitalInput(Constants.manipulator.proximitysensorport);
-            m_debouncer = new Debouncer(0.1, Debouncer.DebounceType.kBoth);
-
+            coralsensor1 = new DigitalInput(Constants.manipulator.proximitysensorport1);
+            m_debouncer1= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
+            coralsensor2 = new DigitalInput(Constants.manipulator.proximitysensorport2);
+            m_debouncer2= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
         } catch (RuntimeException ex) {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
         }
@@ -191,16 +194,23 @@ public class Manipulator extends SubsystemBase {
         return ismanipon;
     }
 
-    public boolean coralSensorIsDetected(){
-       return m_debouncer.calculate(!coralsensor.get());
+    public boolean coralSensor1IsDetected(){
+       return m_debouncer1.calculate(!coralsensor1.get());
     }
 
-    public boolean coralSensorIsNotDetected(){
-        return m_debouncer.calculate(coralsensor.get());
+    public boolean coralSensor1IsNotDetected(){
+        return m_debouncer1.calculate(coralsensor1.get());
     }
+    public boolean coralSensor2IsDetected(){
+      return m_debouncer2.calculate(!coralsensor2.get());
+   }
 
+   public boolean coralSensor2IsNotDetected(){
+       return m_debouncer2.calculate(coralsensor2.get());
+   }
     @Override
     public void periodic() {
-        SmartDashboard.putBoolean("Coral Sensor",coralSensorIsDetected());
+        SmartDashboard.putBoolean("Coral Sensor1",coralSensor1IsDetected());
+        SmartDashboard.putBoolean("Coral Sensor2",coralSensor2IsDetected());
     }
 }

@@ -3,6 +3,9 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.util.Units;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -16,10 +19,20 @@ public final class Constants {
   public static final class DriveTrain {
     public static final double maxSpeed = 3.0; // 4 meters per second
     public static final double wheelDiameterInches = 4.0;
+    public static final double maxAcceleration = 1.0;
+    public static final double maxAngularVelocity = 15; // revolutions per second
+    public static final double maxAngularAcceleration = 20;
     public static final double wheelCircumferenceInches = wheelDiameterInches * Math.PI; // 12.5;
     public static final double driveGearRatio = 6.55; //Check Pinion: 10t, Central Gear: 42t:30t, Second Stage: 16t: total 6.72
     public static final double driveEncoderFactor = (wheelCircumferenceInches*2.54/100)/driveGearRatio; //Value used in JSON swerve config
     public static final double angleGearRatio = 13.37; 
+    //PIDS
+    public static final double driveControllerKp = 0.03;
+    public static final double driveControllerKi = 0;
+    public static final double driveControllerKd = 0.03;
+    public static final double turnControllerKp = .02;
+    public static final double turnControllerKi = 0;
+    public static final double turnControllerKd = 0.002;
   }
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
@@ -28,7 +41,8 @@ public final class Constants {
     public static final int rightmotorchannel = 11;
     public static final int leftmotorchannel = 12;
     public static final double manispeed = 12*.2;
-    public static final int proximitysensorport = 0;
+    public static final int proximitysensorport1 = 0;
+    public static final int proximitysensorport2 = 1;
   }
 
   public static final class controller {
@@ -48,6 +62,29 @@ public final class Constants {
       public static final int rightmotor = 9;
       public static final int leftmotor = 10;
       public static final double softlimitlimit = 50;
+  }
+  public static final class vision {
+    // Constants such as camera and target height stored. Change per robot and goal!
+    public static final double CAMERA_HEIGHT_METERS = Units.inchesToMeters(22);
+
+    // Angle between horizontal and the camera.
+    public static final double CAMERA_PITCH_RADIANS = Units.degreesToRadians(25);
+
+    // How far from the target we want to be
+    public static final double goalRangeMeters = Units.feetToMeters(10);
+
+    public static final double linearP = 2;
+    public static final double linearI = 0.0;
+    public static final double linearD = 0.05;
+
+    public static final double angularP = 1.84;
+    public static final double angularI = 0.08;
+    public static final double angularD = 0.1;
+
+    public static final double speakerAimCloseRange = Units.feetToMeters(3.5);
+    public static final double speakerAimCloseAngle = -54;
+    public static final double speakerAimFarRange = Units.feetToMeters(9);
+    public static final double speakerAimFarAngle = -37;
   }
 }
 

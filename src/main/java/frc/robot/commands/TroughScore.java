@@ -11,7 +11,7 @@ public final class TroughScore extends SequentialCommandGroup {
     super(
       new InstantCommand(manipul::TroughScore),
       new WaitCommand(1),
-      new WaitUntilCommand(manipul::coralSensorIsNotDetected).withTimeout(2),
+      new WaitUntilCommand(manipul::coralSensor2IsNotDetected),
       new WaitCommand(0.5),
       new InstantCommand(manipul::NoRunRun)
       // Run end commands at this point

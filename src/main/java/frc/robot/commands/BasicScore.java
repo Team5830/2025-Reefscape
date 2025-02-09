@@ -11,7 +11,7 @@ public final class BasicScore extends SequentialCommandGroup {
     super(
       new InstantCommand(manip::Intake),
       new WaitCommand(1),
-      new WaitUntilCommand(manip::coralSensorIsNotDetected).withTimeout(2),
+      new WaitUntilCommand(manip::coralSensor2IsNotDetected),
       new WaitCommand(0.5),
       new InstantCommand(manip::NoRunRun)
       // Run end commands at this point
