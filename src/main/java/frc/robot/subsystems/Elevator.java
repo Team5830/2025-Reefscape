@@ -62,6 +62,7 @@ public class Elevator extends SubsystemBase {
 
         rightmotorConfig = new SparkMaxConfig();
 
+
     // Set the idle mode to brake to stop immediately when reaching a limit
     rightmotorConfig.idleMode(IdleMode.kBrake);
     leftmotorConfig.idleMode(IdleMode.kBrake);
@@ -108,8 +109,10 @@ public class Elevator extends SubsystemBase {
 
     }
 public void reset(){
+  //forwardLimitSwitch = rightmotor.getForwardLimitSwitch();
+  reverseLimitSwitch = rightmotor.getReverseLimitSwitch();
   double init_height = 0.0;
-  while (limitsensor.get()){
+  while (!reverseLimitSwitch.isPressed()){
     init_height = init_height - 0.5;
     move(init_height);
   }
@@ -197,4 +200,5 @@ public void move(double height) {
   public void simulationPeriodic() {
     // This method will be called once per scheduler run during simulation
   }
+
 }
