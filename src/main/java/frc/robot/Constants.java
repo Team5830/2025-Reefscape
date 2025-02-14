@@ -48,6 +48,16 @@ public final class Constants {
       public static final int rightmotor = 9;
       public static final int leftmotor = 10;
       public static final double softlimitlimit = 50;
+      public static final double p = 0.1;
+      public static final double i = 0.0;
+      public static final double d = 0.0;
+      public static final double trough = 24;//inches 
+      public static final double LVL1 = 32;//inches 
+      public static final double LeVL2 = 44;//inches
+      public static final double LVel3 = 58;//inches
+      public static final double intake = 23; //inchessssss
+      public static final double start = 0;
+      public static final int DigitalInput = 124;
   }
 }
 

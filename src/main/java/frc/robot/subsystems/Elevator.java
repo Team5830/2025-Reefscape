@@ -12,17 +12,26 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkLimitSwitch;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
 import com.revrobotics.spark.config.LimitSwitchConfig.Type;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.EncoderConfig;
 
+
+import com.revrobotics.spark.SparkClosedLoopController;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.DigitalInput;
 
  
 public class Elevator extends SubsystemBase {
@@ -35,13 +44,22 @@ public class Elevator extends SubsystemBase {
     private SparkLimitSwitch forwardLimitSwitch;
     private SparkLimitSwitch reverseLimitSwitch;
     private RelativeEncoder encoder;
+    private SparkClosedLoopController RightmotorController;
+    private EncoderConfig encoderconfig;
+    private DigitalInput limitsensor;
 
     public Elevator  () {
+        limitsensor = new DigitalInput(Constants.Elevator.DigitalInput);
         rightmotor = new SparkMax(Constants.Elevator.rightmotor, MotorType.kBrushless);
         leftmotor = new SparkMax(Constants.Elevator.leftmotor, MotorType.kBrushless);
         forwardLimitSwitch = rightmotor.getForwardLimitSwitch();
         reverseLimitSwitch = rightmotor.getReverseLimitSwitch();
         encoder = rightmotor.getEncoder();
+        encoderconfig = new EncoderConfig();
+        double ConversionFactor = 1.0;
+        encoderconfig.positionConversionFactor(ConversionFactor);
+        rightmotorConfig.encoder.apply(encoderconfig);
+
         rightmotorConfig = new SparkMaxConfig();
 
     // Set the idle mode to brake to stop immediately when reaching a limit
@@ -63,6 +81,15 @@ public class Elevator extends SubsystemBase {
         .reverseSoftLimit(-50)
         .reverseSoftLimitEnabled(true);
 
+        rightmotorConfig.closedLoop
+        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+        // Set PID values for position control. We don't need to pass a closed loop
+        // slot, as it will default to slot 0.
+        .p(Constants.Elevator.p)
+        .i(Constants.Elevator.i)
+        .d(Constants.Elevator.d)
+        .outputRange(-1, 1);
+
     /*
      * Apply the configuration to the SPARK MAX.
      *
@@ -73,15 +100,71 @@ public class Elevator extends SubsystemBase {
      * the SPARK MAX loses power. This is useful for power cycles that may occur
      * mid-operation.
      */
-    rightmotor.configure(leftmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+    rightmotor.configure(rightmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
     leftmotor.configure(leftmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
-
+    RightmotorController = rightmotor.getClosedLoopController();
     // Reset the position to 0 to start within the range of the soft limits
     encoder.setPosition(0);
 
     }
+public void reset(){
+  double init_height = 0.0;
+  while (limitsensor.get()){
+    init_height = init_height - 0.5;
+    move(init_height);
+  }
+  encoder.setPosition(0);
+}
 
-  /**
+
+public void move(double height) {
+    // var feedforward = m_feedforward.calculate(Rotation2d.fromDegrees(degrees+90).getRadians(), 0);
+    //RightmotorController.setFF(feedforward);
+    RightmotorController.setReference(height, ControlType.kPosition);
+    DriverStation.reportWarning(String.format("Elevator Height %f", encoder.getPosition()), false);
+  }
+  public Command Trough(){
+    return runOnce(
+        ()-> {
+          move(Constants.Elevator.trough);
+      });
+      
+  }
+
+  public Command LVL1(){
+    return runOnce(
+        ()-> {
+          move(Constants.Elevator.LVL1);
+      });
+    }
+
+      public Command LVL2(){
+        return runOnce(
+            ()-> {
+              move(Constants.Elevator.LeVL2);
+          });
+        }
+
+          public Command LVL3(){
+            return runOnce(
+                ()-> {
+                  move(Constants.Elevator.LVel3);
+              });
+            }
+
+            public Command Intake(){
+              return runOnce(
+                  ()-> {
+                    move(Constants.Elevator.intake);
+                });
+              }
+              public Command start(){
+                return runOnce(
+                    ()-> {
+                      move(Constants.Elevator.start);
+                  });
+                }
+              /**
    * Example command factory method.
    *
    * @return a command
