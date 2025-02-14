@@ -21,7 +21,6 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.LimitSwitchConfig.Type;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
-import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
  
@@ -38,7 +37,7 @@ public class Elevator extends SubsystemBase {
 
     public Elevator  () {
         rightmotor = new SparkMax(Constants.Elevator.rightmotor, MotorType.kBrushless);
-        leftmotor = new SparkMax(Constants.Elevator.leftmotor, MotorType.kBrushless);
+        leftmotor =  new SparkMax(Constants.Elevator.leftmotor,  MotorType.kBrushless);
         forwardLimitSwitch = rightmotor.getForwardLimitSwitch();
         reverseLimitSwitch = rightmotor.getReverseLimitSwitch();
         encoder = rightmotor.getEncoder();

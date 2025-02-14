@@ -67,19 +67,6 @@
               "Visuals/Counter clockwise": false
             }
           },
-          "7,0": {
-            "size": [
-              1,
-              1
-            ],
-            "content": {
-              "_type": "Alerts",
-              "_source0": "network_table:///SmartDashboard/Motors",
-              "_title": "/SmartDashboard/Motors",
-              "_glyph": 148,
-              "_showGlyph": false
-            }
-          },
           "0,1": {
             "size": [
               8,
@@ -93,9 +80,7 @@
               "_showGlyph": false,
               "Game/Game": "k2025Reefscape",
               "Visuals/Robot Icon Size": 50.0,
-              "Visuals/Show Outside Circles": false,
-              "Colors/XModules": "#FFFFFFFF",
-              "Colors/OdometryPose": "#FFFFFFFF"
+              "Visuals/Show Outside Circles": false
             }
           },
           "3,0": {
@@ -193,6 +178,21 @@
               "Colors/Color when true": "#7CFC00FF",
               "Colors/Color when false": "#8B0000FF"
             }
+          },
+          "7,0": {
+            "size": [
+              1,
+              1
+            ],
+            "content": {
+              "_type": "Boolean Box",
+              "_source0": "network_table:///SmartDashboard/Coral Sensor",
+              "_title": "/SmartDashboard/Coral Sensor",
+              "_glyph": 148,
+              "_showGlyph": false,
+              "Colors/Color when true": "#7CFC00FF",
+              "Colors/Color when false": "#8B0000FF"
+            }
           }
         }
       }
@@ -221,9 +221,7 @@
               "_showGlyph": false,
               "Game/Game": "k2024Crescendo",
               "Visuals/Robot Icon Size": 50.0,
-              "Visuals/Show Outside Circles": false,
-              "Colors/XModules": "#FFFFFFFF",
-              "Colors/OdometryPose": "#FFFFFFFF"
+              "Visuals/Show Outside Circles": false
             }
           },
           "7,1": {
@@ -242,10 +240,7 @@
               "Y-axis/Automatic bounds": true,
               "Y-axis/Upper bound": 1.0,
               "Y-axis/Lower bound": -1.0,
-              "Y-axis/Unit": "ul",
-              "Visible data//SmartDashboard/Field/OdometryPose[0]": true,
-              "Visible data//SmartDashboard/Field/OdometryPose[1]": true,
-              "Visible data//SmartDashboard/Field/OdometryPose[2]": true
+              "Y-axis/Unit": "ul"
             }
           },
           "7,4": {
@@ -293,10 +288,7 @@
               "Y-axis/Automatic bounds": true,
               "Y-axis/Upper bound": 1.0,
               "Y-axis/Lower bound": -1.0,
-              "Y-axis/Unit": "ul",
-              "Visible data//SmartDashboard/Field/OdometryPose[0]": true,
-              "Visible data//SmartDashboard/Field/OdometryPose[1]": true,
-              "Visible data//SmartDashboard/Field/OdometryPose[2]": true
+              "Y-axis/Unit": "ul"
             }
           }
         }

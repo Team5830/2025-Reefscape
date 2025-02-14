@@ -12,6 +12,7 @@ import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.AnalogInput;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -123,6 +124,7 @@ public class Manipulator extends SubsystemBase {
     SparkFlexConfig leftconfig;
     RelativeEncoder enrider;
     RelativeEncoder lenroder;
+    AnalogInput coralsensor2;
     DigitalInput coralsensor;
     Debouncer m_debouncer;
     boolean ismanipon = false;
@@ -135,6 +137,7 @@ public class Manipulator extends SubsystemBase {
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
             coralsensor = new DigitalInput(Constants.manipulator.proximitysensorport);
+            coralsensor2 = new AnalogInput(0);
             m_debouncer = new Debouncer(0.1, Debouncer.DebounceType.kBoth);
 
         } catch (RuntimeException ex) {
@@ -198,9 +201,11 @@ public class Manipulator extends SubsystemBase {
     public boolean coralSensorIsNotDetected(){
         return m_debouncer.calculate(coralsensor.get());
     }
-
+ 
     @Override
     public void periodic() {
         SmartDashboard.putBoolean("Coral Sensor",coralSensorIsDetected());
+        SmartDashboard.putNumber("Sensor Voltage", coralsensor2.getAverageVoltage());
+        
     }
 }

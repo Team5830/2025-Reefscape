@@ -4,6 +4,7 @@
       "/FMSInfo": "FMSInfo",
       "/SmartDashboard/Alerts": "Alerts",
       "/SmartDashboard/Auto Chooser": "String Chooser",
+      "/SmartDashboard/Basic Score": "Command",
       "/SmartDashboard/Encoders": "Alerts",
       "/SmartDashboard/Extend": "Command",
       "/SmartDashboard/Field": "Field2d",
@@ -11,10 +12,15 @@
       "/SmartDashboard/JSON": "Alerts",
       "/SmartDashboard/Motors": "Alerts",
       "/SmartDashboard/Retract": "Command",
-      "/SmartDashboard/Swerve Drive": "Alerts"
+      "/SmartDashboard/Run Intake": "Command",
+      "/SmartDashboard/Swerve Drive": "Alerts",
+      "/SmartDashboard/Trough Score": "Command"
     }
   },
   "NetworkTables": {
+    "Retained Values": {
+      "open": false
+    },
     "retained": {
       "SmartDashboard": {
         "open": true
@@ -33,14 +39,16 @@
     }
   },
   "NetworkTables Info": {
-    "Clients": {
-      "open": true
-    },
     "Connections": {
       "open": true
     },
-    "Server": {
+    "Elastic@1": {
       "open": true
+    },
+    "Server": {
+      "Subscribers": {
+        "open": true
+      }
     },
     "photonvision@1": {
       "Publishers": {
@@ -52,6 +60,9 @@
       "Publishers": {
         "open": true
       },
+      "open": true
+    },
+    "shuffleboard@2": {
       "open": true
     },
     "visible": true

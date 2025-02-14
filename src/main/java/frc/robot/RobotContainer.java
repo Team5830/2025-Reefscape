@@ -42,13 +42,6 @@ public class RobotContainer {
   private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
   private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
   private final SendableChooser<Command> autoChooser;
-  private final Release m_release = new Release();
-  private final Manipulator m_manip = new Manipulator();
-  // Replace with CommandPS4Controller or CommandJoystick if needed
- // private final CommandXboxController m_driverController =
- //     new CommandXboxController(OperatorConstants.kDriverControllerPort);
-
-
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -69,12 +62,14 @@ public class RobotContainer {
         () -> -flyskyController.getRawAxis(5),
         () -> flyskyController.getRawAxis(4)
       );
+      /*
       SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
       SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
       NamedCommands.registerCommand("Run Intake", new IntakeCommand(m_manip));
       NamedCommands.registerCommand("Basic Score", new BasicScore(m_manip));
       NamedCommands.registerCommand("Trough Score", new TroughScore(m_manip));
+       */
 
     m_swerveDrive.setDefaultCommand(
       !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
@@ -101,14 +96,12 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
-    // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
+    /*
     new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
         SmartDashboard.putData("Extend", m_release.Extend());
         SmartDashboard.putData("Retract", m_release.Retract());
-    // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
-    // cancelling on release.
-    //m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
+    */
   }
 
   /**

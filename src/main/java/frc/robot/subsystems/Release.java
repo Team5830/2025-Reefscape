@@ -11,22 +11,20 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase; 
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
 
 public class Release extends SubsystemBase {
     Servo tray_servo;
-    public DigitalInput coralSensor;
+    public DigitalInput elevatorSensor;
     private Debouncer m_debounce; 
   public Release() {
-    coralSensor = new DigitalInput(1);
+    elevatorSensor = new DigitalInput(1);
     m_debounce = new Debouncer(0.1, Debouncer.DebounceType.kBoth);
     tray_servo = new Servo(1);
     tray_servo.setBoundsMicroseconds(2000, 1800, 1500, 1200, 1000);
   }
 
   public boolean coralDetected(){
-
-    return m_debounce.calculate(!coralSensor.get());
+    return m_debounce.calculate(!elevatorSensor.get());
   }
   public Command Extend(){
     return runOnce( 
@@ -76,7 +74,7 @@ public class Release extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-    SmartDashboard.putBoolean("Coral", coralDetected() );
+    SmartDashboard.putBoolean("Elevator", coralDetected() );
   }
 
   @Override
