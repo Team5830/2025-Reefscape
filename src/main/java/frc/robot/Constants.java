@@ -40,7 +40,7 @@ public final class Constants {
   public static final class manipulator{
     public static final int rightmotorchannel = 11;
     public static final int leftmotorchannel = 12;
-    public static final double manispeed = 12*.2;
+    public static final double manispeed = 6*.2;
     public static final int proximitysensorport1 = 0;
     public static final int proximitysensorport2 = 1;
   }
