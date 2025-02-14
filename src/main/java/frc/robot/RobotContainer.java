@@ -40,8 +40,8 @@ public class RobotContainer {
   private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
   //private final CommandXboxController xboxController = new CommandXboxController(Constants.controller.xboxPort);
   private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
- // private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
-  //private final SendableChooser<Command> autoChooser;
+  private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
+  final SendableChooser<Command> autoChooser;
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   // Replace with CommandPS4Controller or CommandJoystick if needed
@@ -53,11 +53,11 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     
-   // autoChooser = AutoBuilder.buildAutoChooser();
+    autoChooser = AutoBuilder.buildAutoChooser();
     // Another option that allows you to specify the default auto by its name
     // autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
-   // SmartDashboard.putData("Auto Chooser", autoChooser);
-/*
+    SmartDashboard.putData("Auto Chooser", autoChooser);
+
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
         () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
@@ -69,7 +69,6 @@ public class RobotContainer {
         () -> -flyskyController.getRawAxis(5),
         () -> flyskyController.getRawAxis(4)
       );
-       */
       SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
       SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
@@ -77,8 +76,8 @@ public class RobotContainer {
       NamedCommands.registerCommand("Basic Score", new BasicScore(m_manip));
       NamedCommands.registerCommand("Trough Score", new TroughScore(m_manip));
 
-    //m_swerveDrive.setDefaultCommand(
-    //  !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
+    m_swerveDrive.setDefaultCommand(
+      !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
   
 /*
       m_swerveDrive.setDefaultCommand(m_swerveDrive.driveCommand(
@@ -117,9 +116,9 @@ public class RobotContainer {
    *
    * @return the command to run in autonomous
    */
-  /*public Command getAutonomousCommand() {
+  public Command getAutonomousCommand() {
     
     return autoChooser.getSelected();
     
-  }*/
+  }
 }

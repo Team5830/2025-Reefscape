@@ -4,6 +4,7 @@
       "/FMSInfo": "FMSInfo",
       "/SmartDashboard/Alerts": "Alerts",
       "/SmartDashboard/Auto Chooser": "String Chooser",
+      "/SmartDashboard/Basic Score": "Command",
       "/SmartDashboard/Encoders": "Alerts",
       "/SmartDashboard/Extend": "Command",
       "/SmartDashboard/Field": "Field2d",
@@ -11,7 +12,9 @@
       "/SmartDashboard/JSON": "Alerts",
       "/SmartDashboard/Motors": "Alerts",
       "/SmartDashboard/Retract": "Command",
-      "/SmartDashboard/Swerve Drive": "Alerts"
+      "/SmartDashboard/Run Intake": "Command",
+      "/SmartDashboard/Swerve Drive": "Alerts",
+      "/SmartDashboard/Trough Score": "Command"
     }
   },
   "NetworkTables": {
