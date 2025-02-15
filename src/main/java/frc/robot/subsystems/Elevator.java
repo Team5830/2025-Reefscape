@@ -16,6 +16,7 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
+import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkLimitSwitch;
 import com.revrobotics.spark.SparkMax;
@@ -49,63 +50,81 @@ public class Elevator extends SubsystemBase {
     private DigitalInput limitsensor;
 
     public Elevator  () {
+      try{
         limitsensor = new DigitalInput(Constants.Elevator.DigitalInput);
         rightmotor = new SparkMax(Constants.Elevator.rightmotor, MotorType.kBrushless);
         leftmotor = new SparkMax(Constants.Elevator.leftmotor, MotorType.kBrushless);
         forwardLimitSwitch = rightmotor.getForwardLimitSwitch();
         reverseLimitSwitch = rightmotor.getReverseLimitSwitch();
         encoder = rightmotor.getEncoder();
-        encoderconfig = new EncoderConfig();
-        double ConversionFactor = 1.0;
-        encoderconfig.positionConversionFactor(ConversionFactor);
-        rightmotorConfig.encoder.apply(encoderconfig);
+        //encoderconfig = new EncoderConfig();
+        //rightmotorConfig.encoder.apply(encoderconfig);
+        double ConversionFactor = 1.2;
+        //encoder.setPositionConversionFactor(ConversionFactor);
+        //encoderconfig.positionConversionFactor(ConversionFactor);
+        
 
         rightmotorConfig = new SparkMaxConfig();
+        rightmotorConfig.inverted(true);
+        rightmotorConfig.encoder.positionConversionFactor(ConversionFactor);
+
+        leftmotorConfig = new SparkMaxConfig();
+                
+        // Set the idle mode to brake to stop immediately when reaching a limit
+        rightmotorConfig.idleMode(IdleMode.kBrake);
+        leftmotorConfig.idleMode(IdleMode.kBrake);
+        leftmotorConfig.follow(Constants.Elevator.rightmotor,true);
 
 
-    // Set the idle mode to brake to stop immediately when reaching a limit
-    rightmotorConfig.idleMode(IdleMode.kBrake);
-    leftmotorConfig.idleMode(IdleMode.kBrake);
-    leftmotorConfig.follow(Constants.Elevator.rightmotor,true);
+        // Enable limit switches to stop the motor when they are closed
+        rightmotorConfig.limitSwitch
+            .forwardLimitSwitchType(Type.kNormallyOpen)
+            .forwardLimitSwitchEnabled(true)
+            .reverseLimitSwitchType(Type.kNormallyOpen)
+            .reverseLimitSwitchEnabled(true);
 
-    // Enable limit switches to stop the motor when they are closed
-    rightmotorConfig.limitSwitch
-        .forwardLimitSwitchType(Type.kNormallyOpen)
-        .forwardLimitSwitchEnabled(true)
-        .reverseLimitSwitchType(Type.kNormallyOpen)
-        .reverseLimitSwitchEnabled(true);
+        // Set the soft limits to stop the motor at -50 and 50 rotations
+        rightmotorConfig.softLimit
+            .forwardSoftLimit(Constants.Elevator.ForwardLimit)
+            .forwardSoftLimitEnabled(true)
+            .reverseSoftLimit(0)
+            .reverseSoftLimitEnabled(true);
 
-    // Set the soft limits to stop the motor at -50 and 50 rotations
-    rightmotorConfig.softLimit
-        .forwardSoftLimit(50)
-        .forwardSoftLimitEnabled(true)
-        .reverseSoftLimit(-50)
-        .reverseSoftLimitEnabled(true);
+            rightmotorConfig.closedLoop
+            .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
+            // Set PID values for position control. We don't need to pass a closed loop
+            // slot, as it will default to slot 0.
+            .p(Constants.Elevator.p)
+            .i(Constants.Elevator.i)
+            .d(Constants.Elevator.d)
+            .outputRange(-1, 1);
 
-        rightmotorConfig.closedLoop
-        .feedbackSensor(FeedbackSensor.kPrimaryEncoder)
-        // Set PID values for position control. We don't need to pass a closed loop
-        // slot, as it will default to slot 0.
-        .p(Constants.Elevator.p)
-        .i(Constants.Elevator.i)
-        .d(Constants.Elevator.d)
-        .outputRange(-1, 1);
+        /*
+        * Apply the configuration to the SPARK MAX.
+        *
+        * kResetSafeParameters is used to get the SPARK MAX to a known state. This
+        * is useful in case the SPARK MAX is replaced.
+        *
+        * kPersistParameters is used to ensure the configuration is not lost when
+        * the SPARK MAX loses power. This is useful for power cycles that may occur
+        * mid-operation.
+        */
+        var configret = rightmotor.configure(rightmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+        if (REVLibError.kOk != configret){
+          DriverStation.reportError("Failed to configure elevator motor " + configret, true);
+        }
+        configret = leftmotor.configure(leftmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+        if (REVLibError.kOk != configret){
+          DriverStation.reportError("Failed to configure elevator motor " + configret, true);
+        }
+        
+        RightmotorController = rightmotor.getClosedLoopController();
+        // Reset the position to 0 to start within the range of the soft limits
+        encoder.setPosition(0);
 
-    /*
-     * Apply the configuration to the SPARK MAX.
-     *
-     * kResetSafeParameters is used to get the SPARK MAX to a known state. This
-     * is useful in case the SPARK MAX is replaced.
-     *
-     * kPersistParameters is used to ensure the configuration is not lost when
-     * the SPARK MAX loses power. This is useful for power cycles that may occur
-     * mid-operation.
-     */
-    rightmotor.configure(rightmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
-    leftmotor.configure(leftmotorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
-    RightmotorController = rightmotor.getClosedLoopController();
-    // Reset the position to 0 to start within the range of the soft limits
-    encoder.setPosition(0);
+      } catch (RuntimeException ex) {DriverStation.reportError("Error instantiating elevator: " + ex.getMessage(), true);}
+
+    
 
     }
 public void reset(){
@@ -193,6 +212,7 @@ public void move(double height) {
 
   @Override
   public void periodic() {
+    SmartDashboard.putNumber("Elevator",encoder.getPosition());
     // This method will be called once per scheduler run
   }
 
