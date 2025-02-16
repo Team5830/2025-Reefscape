@@ -41,7 +41,7 @@ import frc.robot.Constants;
 import frc.robot.subsystems.Vision.Cameras;
 import java.io.File;
 import java.io.IOException;
-import java.rmi.RMISecurityException;
+//import java.rmi.RMISecurityException;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -78,11 +78,12 @@ public class SwerveSubsystem extends SubsystemBase
    * PhotonVision class to keep an accurate odometry.
    */
   private       Vision              vision;
+  /*
   private final Translation2d m_frontLeftLocation = new Translation2d(0.438, 0.438);
   private final Translation2d m_frontRightLocation = new Translation2d(0.438, -0.438);
   private final Translation2d m_backLeftLocation = new Translation2d(-0.438, 0.438);
   private final Translation2d m_backRightLocation = new Translation2d(-0.438, -0.438);
-
+ */
   /**
    * Initialize {@link SwerveDrive} with the directory provided.
    *
@@ -792,8 +793,8 @@ public class SwerveSubsystem extends SubsystemBase
   {
     return swerveDrive.swerveController;
   }
-  public final SwerveDriveKinematics m_kinematics = new SwerveDriveKinematics(
-      m_frontLeftLocation, m_frontRightLocation, m_backLeftLocation, m_backRightLocation);
+  //public final SwerveDriveKinematics m_kinematics = new SwerveDriveKinematics(
+  //    m_frontLeftLocation, m_frontRightLocation, m_backLeftLocation, m_backRightLocation);
 
   /**
    * Get the {@link SwerveDriveConfiguration} object.
