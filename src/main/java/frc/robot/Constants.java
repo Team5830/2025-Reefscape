@@ -59,9 +59,10 @@ public final class Constants {
     }
 
     public static class Elevator{
-      public static final int rightmotor = 9;
-      public static final int leftmotor = 10;
-      public static final double softlimitlimit = 50;
+      public static final int rightmotor = 14;
+      public static final int leftmotor = 17;
+      public static final double ForwardLimit = 50;
+      public static final double ReverseLimit = 0.0;
       public static final double p = 0.1;
       public static final double i = 0.0;
       public static final double d = 0.0;
@@ -71,7 +72,8 @@ public final class Constants {
       public static final double LVel3 = 58;//inches
       public static final double intake = 23; //inchessssss
       public static final double start = 0;
-      public static final int DigitalInput = 124;
+      public static final int DigitalInput = 3;
+    
   }
   public static final class vision {
     // Constants such as camera and target height stored. Change per robot and goal!
