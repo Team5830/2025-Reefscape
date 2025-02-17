@@ -55,12 +55,15 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     
-    //autoChooser = AutoBuilder.buildAutoChooser();
+    //  autoChooser = AutoBuilder.buildAutoChooser();
     // Another option that allows you to specify the default auto by its name
-    //autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
+
+    // autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
     //SmartDashboard.putData("Auto Chooser", autoChooser);
-    
-    /*  Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
+    SmartDashboard.putData("Trough", m_elevator.Trough());
+    SmartDashboard.putData("Intake", m_elevator.Intake()); 
+    /*
+     Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
         () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
         () -> -flyskyController.getRawAxis(5),
