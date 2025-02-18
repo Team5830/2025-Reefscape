@@ -59,6 +59,8 @@ public class RobotContainer {
     // Another option that allows you to specify the default auto by its name
     // autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
     SmartDashboard.putData("Auto Chooser", autoChooser);
+    SmartDashboard.putData("Trough", m_elevator.Trough());
+    SmartDashboard.putData("Intake", m_elevator.Intake());
 
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(() -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
     () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
