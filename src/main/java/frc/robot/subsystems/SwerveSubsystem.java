@@ -796,7 +796,7 @@ public class SwerveSubsystem extends SubsystemBase
   //public final SwerveDriveKinematics m_kinematics = new SwerveDriveKinematics(
   //    m_frontLeftLocation, m_frontRightLocation, m_backLeftLocation, m_backRightLocation);
 
-  /**
+  /*
    * Get the {@link SwerveDriveConfiguration} object.
    *
    * @return The {@link SwerveDriveConfiguration} fpr the current drive.

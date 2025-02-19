@@ -99,4 +99,3 @@ public final class Constants {
     public static final double speakerAimFarAngle = -37;
   }
 }
-
