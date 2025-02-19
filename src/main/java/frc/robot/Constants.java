@@ -63,14 +63,14 @@ public final class Constants {
       public static final int leftmotor = 17;
       public static final double ForwardLimit = 50;
       public static final double ReverseLimit = 0.0;
-      public static final double p = 0.1;
+      public static final double p = 0.03;
       public static final double i = 0.0;
-      public static final double d = 0.0;
+      public static final double d = 0.05;
       public static final double trough = 24;//inches 
       public static final double LVL1 = 32;//inches 
       public static final double LeVL2 = 44;//inches
       public static final double LVel3 = 58;//inches
-      public static final double intake = 23; //inchessssss
+      public static final double intake = 5; //inchessssss
       public static final double start = 0;
       public static final int DigitalInput = 3;
     

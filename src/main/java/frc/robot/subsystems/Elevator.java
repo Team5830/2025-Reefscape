@@ -87,7 +87,7 @@ public class Elevator extends SubsystemBase {
         rightmotorConfig.softLimit
             .forwardSoftLimit(Constants.Elevator.ForwardLimit)
             .forwardSoftLimitEnabled(true)
-            .reverseSoftLimit(0)
+            .reverseSoftLimit(Constants.Elevator.ReverseLimit)
             .reverseSoftLimitEnabled(true);
 
             rightmotorConfig.closedLoop
