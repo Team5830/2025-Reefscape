@@ -124,7 +124,8 @@ public class Elevator extends SubsystemBase {
 
       } catch (RuntimeException ex) {DriverStation.reportError("Error instantiating elevator: " + ex.getMessage(), true);}
 
-    
+     
+      rightmotorConfig.smartCurrentLimit(20);
 
     }
 public void reset(){
@@ -213,6 +214,7 @@ public void move(double height) {
   @Override
   public void periodic() {
     SmartDashboard.putNumber("Elevator",encoder.getPosition());
+    SmartDashboard.putNumber("Elevator current",rightmotor.getOutputCurrent());
     // This method will be called once per scheduler run
   }
 
