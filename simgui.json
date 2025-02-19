@@ -9,11 +9,13 @@
       "/SmartDashboard/Extend": "Command",
       "/SmartDashboard/Field": "Field2d",
       "/SmartDashboard/IMU": "Alerts",
+      "/SmartDashboard/Intake": "Command",
       "/SmartDashboard/JSON": "Alerts",
       "/SmartDashboard/Motors": "Alerts",
       "/SmartDashboard/Retract": "Command",
       "/SmartDashboard/Run Intake": "Command",
       "/SmartDashboard/Swerve Drive": "Alerts",
+      "/SmartDashboard/Trough": "Command",
       "/SmartDashboard/Trough Score": "Command"
     }
   },
@@ -36,13 +38,13 @@
     }
   },
   "NetworkTables Info": {
-    "Clients": {
-      "open": true
-    },
     "Connections": {
       "open": true
     },
     "Server": {
+      "Publishers": {
+        "open": true
+      },
       "open": true
     },
     "photonvision@1": {
