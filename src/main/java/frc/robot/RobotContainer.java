@@ -39,7 +39,7 @@ import frc.robot.subsystems.Release;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
   private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
-  //private final CommandXboxController xboxController = new CommandXboxController(Constants.controller.xboxPort);
+  private final CommandXboxController joystick1 = new CommandXboxController(Constants.controller.xboxPort);
   private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
   private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
   final SendableChooser<Command> autoChooser;
@@ -87,14 +87,6 @@ public class RobotContainer {
 
     m_swerveDrive.setDefaultCommand(
       !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
-  
-/*
-      m_swerveDrive.setDefaultCommand(m_swerveDrive.driveCommand(
-        () -> -flyskyController.getRawAxis(0),
-        () -> -flyskyController.getRawAxis(1),
-        () -> flyskyController.getRawAxis(3) / 3) 
-      );
-       */
 
       // Configure the trigger bindings
     configureBindings();
@@ -113,8 +105,14 @@ public class RobotContainer {
     // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
     new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
-        //SmartDashboard.putData("Extend", m_release.Extend());
-        //SmartDashboard.putData("Retract", m_release.Retract());
+        new Trigger(m_exampleSubsystem::exampleCondition)
+        .onTrue(new ExampleCommand(m_exampleSubsystem));
+    joystick1.a().onTrue(m_elevator.Trough());
+    joystick1.x().onTrue(m_elevator.LVL1());
+    joystick1.y().onTrue(m_elevator.LVL2());
+    joystick1.b().onTrue(m_elevator.LVL3());
+      //SmartDashboard.putData("Extend", m_release.Extend());
+      //SmartDashboard.putData("Retract", m_release.Retract());
     // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
     // cancelling on release.
     //m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
