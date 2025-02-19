@@ -124,6 +124,9 @@ public class Manipulator extends SubsystemBase {
     public boolean coralSensor1IsDetected(){
        return m_debouncer1.calculate(!coralsensor1.get());
     }
+    public boolean coralSensorsAreNotDetected(){
+        return coralSensor1IsNotDetected()&&coralSensor2IsNotDetected();
+    }
 
     public boolean coralSensor1IsNotDetected(){
         return m_debouncer1.calculate(coralsensor1.get());

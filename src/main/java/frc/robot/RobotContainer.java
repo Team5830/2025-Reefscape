@@ -21,12 +21,16 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ScheduleCommand;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.commands.*;
 import frc.robot.subsystems.*;
 import frc.robot.subsystems.Elevator;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.subsystems.SwerveSubsystem;
 import frc.robot.subsystems.Release;
 
@@ -90,6 +94,9 @@ public class RobotContainer {
 
       // Configure the trigger bindings
     configureBindings();
+    xboxController.a().onTrue(new IntakeCommand(m_manip));
+    xboxController.b().onTrue(new BasicScore(m_manip));
+    //xboxController.b().onTrue(new ConditionalCommand(new IntakeCommand(m_manip), new BasicScore(m_manip), m_manip.coralSensorsAreNotDetected()));
   }
 
   /**
