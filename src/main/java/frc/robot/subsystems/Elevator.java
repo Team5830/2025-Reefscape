@@ -46,6 +46,7 @@ public class Elevator extends SubsystemBase {
     private SparkLimitSwitch reverseLimitSwitch;
     private RelativeEncoder encoder;
     private SparkClosedLoopController RightmotorController;
+    private SparkClosedLoopController LeftmotorController;
     private EncoderConfig encoderconfig;
     private DigitalInput limitsensor;
 
@@ -65,7 +66,7 @@ public class Elevator extends SubsystemBase {
         
 
         rightmotorConfig = new SparkMaxConfig();
-        rightmotorConfig.inverted(true);
+        rightmotorConfig.inverted(false);
         rightmotorConfig.encoder.positionConversionFactor(ConversionFactor);
 
         leftmotorConfig = new SparkMaxConfig();
@@ -73,7 +74,7 @@ public class Elevator extends SubsystemBase {
         // Set the idle mode to brake to stop immediately when reaching a limit
         rightmotorConfig.idleMode(IdleMode.kBrake);
         leftmotorConfig.idleMode(IdleMode.kBrake);
-        leftmotorConfig.follow(Constants.Elevator.rightmotor,true);
+        leftmotorConfig.follow(Constants.Elevator.rightmotor,false);
 
 
         // Enable limit switches to stop the motor when they are closed
@@ -166,7 +167,7 @@ public void move(double height) {
               move(Constants.Elevator.LeVL2);
           });
         }
-
+ 
           public Command LVL3(){
             return runOnce(
                 ()-> {

@@ -62,6 +62,7 @@ public class RobotContainer {
     //SmartDashboard.putData("Auto Chooser", autoChooser);
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake()); 
+    SmartDashboard.putData("Level 1", m_elevator.LVL1());
     /*
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
