@@ -98,7 +98,7 @@ public class Elevator extends SubsystemBase {
             .i(Constants.Elevator.i)
             .d(Constants.Elevator.d)
             .outputRange(-1, 1);
-
+        rightmotorConfig.smartCurrentLimit(20);
         /*
         * Apply the configuration to the SPARK MAX.
         *
@@ -123,9 +123,6 @@ public class Elevator extends SubsystemBase {
         encoder.setPosition(0);
 
       } catch (RuntimeException ex) {DriverStation.reportError("Error instantiating elevator: " + ex.getMessage(), true);}
-
-     
-      rightmotorConfig.smartCurrentLimit(20);
 
     }
 public void reset(){

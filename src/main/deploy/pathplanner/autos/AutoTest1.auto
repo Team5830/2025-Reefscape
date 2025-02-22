@@ -9,12 +9,6 @@
           "data": {
             "pathName": "test1"
           }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "Trough Score"
-          }
         }
       ]
     }

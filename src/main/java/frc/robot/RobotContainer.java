@@ -6,7 +6,6 @@ package frc.robot;
 
 import frc.robot.Constants.*;
 import frc.robot.Constants.OperatorConstants;
-import frc.robot.subsystems.ExampleSubsystem;
 import swervelib.SwerveDrive;
 
 import java.io.File;
@@ -15,6 +14,7 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -31,8 +31,6 @@ import frc.robot.subsystems.Elevator;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
-import frc.robot.subsystems.SwerveSubsystem;
-import frc.robot.subsystems.Release;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -42,60 +40,67 @@ import frc.robot.subsystems.Release;
  */
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
-  private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
-  private final CommandXboxController joystick1 = new CommandXboxController(Constants.controller.xboxPort);
-  private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
-  private final SwerveSubsystem m_swerveDrive = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
+  private ExampleSubsystem m_exampleSubsystem;
+  private CommandXboxController joystick1;
+  private CommandXboxController joystick2;
+  //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
+  //private final Release m_release = new Release();
+  private SwerveSubsystem m_swerveDrive;
   final SendableChooser<Command> autoChooser;
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
-  // Replace with CommandPS4Controller or CommandJoystick if needed
- // private final CommandXboxController m_driverController =
- //     new CommandXboxController(OperatorConstants.kDriverControllerPort);
-
-
+  
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip));
+    NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip));
+    NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip));
+    m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
+    // Autochooser must be setup after the named commands
+    autoChooser = AutoBuilder.buildAutoChooser("backup");
     
-    autoChooser = AutoBuilder.buildAutoChooser();
+    m_exampleSubsystem = new ExampleSubsystem();
     // Another option that allows you to specify the default auto by its name
-    // autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
-    SmartDashboard.putData("Auto Chooser", autoChooser);
-    SmartDashboard.putData("Trough", m_elevator.Trough());
-    SmartDashboard.putData("Intake", m_elevator.Intake());
+    try {
+      joystick1 = new CommandXboxController(Constants.controller.xboxPort1);
+    } catch (RuntimeException ex) {
+      DriverStation.reportError("Error instantiating Xboxcontroller1: " + ex.getMessage(), true);
+    }
+    try {
+      joystick2 = new CommandXboxController(Constants.controller.xboxPort2);
+    } catch (RuntimeException ex) {
+      DriverStation.reportError("Error instantiating Xboxcontroller2: " + ex.getMessage(), true);
+    }
+      //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
+        
 
-    Command driveRobotOriented = m_swerveDrive.driveRobotRelative(() -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-    () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-    () -> -flyskyController.getRawAxis(4));
+    Command driveRobotOriented = m_swerveDrive.driveRobotRelative(() -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+    () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+    () -> -joystick1.getRawAxis(4));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
-        () -> MathUtil.applyDeadband(flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> -flyskyController.getRawAxis(5),
-        () -> -flyskyController.getRawAxis(4));
+        () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> -joystick1.getRawAxis(5),
+        () -> -joystick1.getRawAxis(4));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
-        () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(-flyskyController.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> -flyskyController.getRawAxis(5),
-        () -> flyskyController.getRawAxis(4)
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> -joystick1.getRawAxis(5),
+        () -> joystick1.getRawAxis(4)
       );
       SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
       SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
-      NamedCommands.registerCommand("Run Intake", new IntakeCommand(m_manip));
-      NamedCommands.registerCommand("Basic Score", new BasicScore(m_manip));
-      NamedCommands.registerCommand("Trough Score", new TroughScore(m_manip));
-
+      SmartDashboard.putData("Auto Chooser", autoChooser);
     m_swerveDrive.setDefaultCommand(
       !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
 
       // Configure the trigger bindings
     configureBindings();
-    xboxController.a().onTrue(new IntakeCommand(m_manip));
-    xboxController.b().onTrue(new BasicScore(m_manip));
     //xboxController.b().onTrue(new ConditionalCommand(new IntakeCommand(m_manip), new BasicScore(m_manip), m_manip.coralSensorsAreNotDetected()));
   }
 
@@ -114,10 +119,17 @@ public class RobotContainer {
         .onTrue(new ExampleCommand(m_exampleSubsystem));
         new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
-    joystick1.a().onTrue(m_elevator.Trough());
-    joystick1.x().onTrue(m_elevator.LVL1());
-    joystick1.y().onTrue(m_elevator.LVL2());
-    joystick1.b().onTrue(m_elevator.LVL3());
+   /* 
+    joystick1.a().onTrue(new IntakeCommand(m_manip));
+    joystick1.b().onTrue(new BasicScore(m_manip)); 
+    joystick2.a().onTrue(m_elevator.Trough());
+    joystick2.x().onTrue(m_elevator.LVL1());
+    joystick2.y().onTrue(m_elevator.LVL2());
+    joystick2.b().onTrue(m_elevator.LVL3());
+  */
+    SmartDashboard.putData("Trough", m_elevator.Trough());
+    SmartDashboard.putData("Intake", m_elevator.Intake());
+
       //SmartDashboard.putData("Extend", m_release.Extend());
       //SmartDashboard.putData("Retract", m_release.Retract());
     // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,

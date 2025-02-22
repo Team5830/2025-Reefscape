@@ -46,8 +46,9 @@ public final class Constants {
   }
 
   public static final class controller {
-    public static final int xboxPort = 1;
-    public static final int flyskyPort = 0;
+    public static final int xboxPort1 = 0;
+    public static final int xboxPort2 = 1;
+  
 
     public static final double xRateLimit = 20;
     public static final double yRateLimit = 20;
