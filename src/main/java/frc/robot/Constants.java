@@ -98,5 +98,9 @@ public final class Constants {
     public static final double speakerAimCloseAngle = -54;
     public static final double speakerAimFarRange = Units.feetToMeters(9);
     public static final double speakerAimFarAngle = -37;
+
+    public static class Pneumatics {
+
+    }
   }
 }
