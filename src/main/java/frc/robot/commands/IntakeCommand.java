@@ -23,4 +23,5 @@ public final class IntakeCommand extends SequentialCommandGroup {
 
     this.m_manip=m_manip;
   }
+  
 }

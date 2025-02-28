@@ -50,6 +50,7 @@ public class RobotContainer {
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
+  private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
@@ -97,7 +98,7 @@ public class RobotContainer {
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
       SmartDashboard.putData("Auto Chooser", autoChooser);
     m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveFieldOrientedDirectAngle : driveFieldOrientedDirectAngleSim);
+      !RobotBase.isSimulation() ? driveRobotOriented : driveFieldOrientedDirectAngleSim);
 
       // Configure the trigger bindings
     configureBindings();
@@ -141,6 +142,10 @@ public class RobotContainer {
   */
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
+    SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
+    SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
+    SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
+    SmartDashboard.putData("RetractChute", new RetractChute(m_Pneumatics));
 
       //SmartDashboard.putData("Extend", m_release.Extend());
       //SmartDashboard.putData("Retract", m_release.Retract());
