@@ -5,13 +5,13 @@
   },
   "drive": {
     "type": "sparkmax",
-    "id": 5,
-    "canbus": 5
+    "id": 3,
+    "canbus": 3
   },
   "angle": {
     "type": "sparkmax",
-    "id": 6,
-    "canbus": 6
+    "id": 4,
+    "canbus": 4
   },
   "encoder": {
     "type": "attached",
