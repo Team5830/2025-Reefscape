@@ -65,7 +65,7 @@ public class Elevator extends SubsystemBase {
         
 
         rightmotorConfig = new SparkMaxConfig();
-        rightmotorConfig.inverted(true);
+        rightmotorConfig.inverted(false);
         rightmotorConfig.encoder.positionConversionFactor(ConversionFactor);
 
         leftmotorConfig = new SparkMaxConfig();

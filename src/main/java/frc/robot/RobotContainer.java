@@ -50,7 +50,7 @@ public class RobotContainer {
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
-  private final Pneumatics m_Pneumatics = new Pneumatics();
+  //private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
@@ -132,20 +132,36 @@ public class RobotContainer {
         this.getPeriod);
       */
 
-   /* 
-    joystick1.a().onTrue(new IntakeCommand(m_manip));
-    joystick1.b().onTrue(new BasicScore(m_manip)); 
+   
+    joystick1.leftTrigger().onTrue(new IntakeCommand(m_manip));
+    joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
+
+    joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
+    joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
+
     joystick2.a().onTrue(m_elevator.Trough());
     joystick2.x().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
-  */
+    joystick2.rightBumper().onTrue(new BasicScore(m_manip));
+
+   
+    joystick1.a().onTrue(m_elevator.Trough());
+    joystick1.x().onTrue(m_elevator.LVL1());
+    joystick1.y().onTrue(m_elevator.LVL2());
+    joystick1.b().onTrue(m_elevator.LVL3());
+    joystick1.rightBumper().onTrue(new BasicScore(m_manip));
+
+    //joystick2.button(6).onTrue(new ExtendChute(m_Pneumatics));
+    //joystick2.button(7).onTrue(new ExtendClimber (m_Pneumatics));
+
+  
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
-    SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
-    SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
-    SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
-    SmartDashboard.putData("RetractChute", new RetractChute(m_Pneumatics));
+    ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
+    //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
+    //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
+    //SmartDashboard.putData("RetractChute", new RetractChute(m_Pneumatics));
 
       //SmartDashboard.putData("Extend", m_release.Extend());
       //SmartDashboard.putData("Retract", m_release.Retract());
