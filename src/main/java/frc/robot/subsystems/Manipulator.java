@@ -64,9 +64,9 @@ public class Manipulator extends SubsystemBase {
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
             coralsensor1 = new DigitalInput(Constants.manipulator.proximitysensorport1);
-            m_debouncer1= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
+            m_debouncer1= new Debouncer(0.2, Debouncer.DebounceType.kBoth);
             coralsensor2 = new DigitalInput(Constants.manipulator.proximitysensorport2);
-            m_debouncer2= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
+            m_debouncer2= new Debouncer(0.2, Debouncer.DebounceType.kBoth);
         } catch (RuntimeException ex) {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
         }
@@ -124,9 +124,9 @@ public class Manipulator extends SubsystemBase {
     public boolean coralSensor1IsDetected(){
        return m_debouncer1.calculate(!coralsensor1.get());
     }
-    public boolean coralSensorsAreNotDetected(){
-        return coralSensor1IsNotDetected()&&coralSensor2IsNotDetected();
-    }
+   // public boolean coralSensorsAreNotDetected(){
+     //   return coralSensor1IsNotDetected()&&coralSensor2IsNotDetected();
+  //  }
 
     public boolean coralSensor1IsNotDetected(){
         return m_debouncer1.calculate(coralsensor1.get());

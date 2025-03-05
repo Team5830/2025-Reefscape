@@ -98,7 +98,7 @@ public class Elevator extends SubsystemBase {
             .i(Constants.Elevator.i)
             .d(Constants.Elevator.d)
             .outputRange(-1, 1);
-        rightmotorConfig.smartCurrentLimit(20);
+        rightmotorConfig.smartCurrentLimit(30);
         /*
         * Apply the configuration to the SPARK MAX.
         *

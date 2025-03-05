@@ -136,7 +136,9 @@ public class RobotContainer {
     joystick1.leftTrigger().onTrue(new IntakeCommand(m_manip));
     joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
-    joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
+    //joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
+    joystick2.leftTrigger().toggleOnTrue(m_manip.Intake());//.until((m_manip::coralSensor1IsDetected)));
+
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     joystick2.a().onTrue(m_elevator.Trough());
