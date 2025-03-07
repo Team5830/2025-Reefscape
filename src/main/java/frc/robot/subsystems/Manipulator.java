@@ -5,14 +5,12 @@ import com.revrobotics.sim.SparkRelativeEncoderSim;
 import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
-import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import edu.wpi.first.wpilibj.DigitalInput;
-import com.revrobotics.spark.SparkMax;
+
 import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -31,7 +29,7 @@ import swervelib.telemetry.SwerveDriveTelemetry;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import com.revrobotics.spark.SparkMax;
+
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.wpilibj.Alert;
@@ -61,16 +59,38 @@ public class Manipulator extends SubsystemBase {
         try{
             rightmotor = new SparkFlex(Constants.manipulator.rightmotorchannel, MotorType.kBrushless);
             leftmotor = new SparkFlex(Constants.manipulator.leftmotorchannel, MotorType.kBrushless);
+            rightconfig = new SparkMaxConfig();
+            leftconfig = new SparkMaxConfig();
+            rightconfig.idleMode(IdleMode.kCoast);
+            leftconfig.idleMode(IdleMode.kCoast);
+            rightconfig.smartCurrentLimit(20);
+            leftconfig.smartCurrentLimit(20);
+            var configret = rightmotor.configure(rightconfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+            if (REVLibError.kOk != configret){
+                DriverStation.reportError("Failed to configure right manipulator motor " + configret, true);
+            }
+            configret = leftmotor.configure(leftconfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+            if (REVLibError.kOk != configret){
+                DriverStation.reportError("Failed to configure left manipulator motor " + configret, true);
+            }
+            
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
             coralsensor1 = new DigitalInput(Constants.manipulator.proximitysensorport1);
-            m_debouncer1= new Debouncer(0.2, Debouncer.DebounceType.kBoth);
+            m_debouncer1= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
             coralsensor2 = new DigitalInput(Constants.manipulator.proximitysensorport2);
-            m_debouncer2= new Debouncer(0.2, Debouncer.DebounceType.kBoth);
+            m_debouncer2= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
         } catch (RuntimeException ex) {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
         }
     }
+
+    public void setIntake(){
+        rightmotor.setVoltage(manispeed);
+        leftmotor.setVoltage(-manispeed);
+        ismanipon = true;
+      }
+
 
     public Command Intake(){
         return runOnce(
@@ -79,6 +99,12 @@ public class Manipulator extends SubsystemBase {
             leftmotor.setVoltage(-manispeed);
             ismanipon = true;
           });
+      }
+
+      public void setHalfIntake(){
+        rightmotor.setVoltage(manispeed/2);
+        leftmotor.setVoltage(-manispeed/2);
+        ismanipon=true;
       }
     
     public Command HalfIntake(){

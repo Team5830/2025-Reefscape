@@ -1,7 +1,7 @@
 {
   "location": {
-    "front": -17.5,
-    "left": 17.5
+    "front": -12.6,
+    "left": 12.6
   },
   "drive": {
     "type": "sparkmax",
@@ -20,7 +20,7 @@
   },
   "inverted": {
     "drive": true,
-    "angle": false
+    "angle": true
   },
-  "absoluteEncoderInverted": false
+  "absoluteEncoderInverted": true
 }

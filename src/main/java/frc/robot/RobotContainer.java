@@ -50,7 +50,7 @@ public class RobotContainer {
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
-  //private final Pneumatics m_Pneumatics = new Pneumatics();
+  private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
@@ -77,9 +77,10 @@ public class RobotContainer {
       //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
         
 
-    Command driveRobotOriented = m_swerveDrive.driveRobotRelative(() -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-    () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-    () -> -joystick1.getRawAxis(4));
+    Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
+      () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+      () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+      () -> -joystick1.getRawAxis(4));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
@@ -98,7 +99,7 @@ public class RobotContainer {
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
       SmartDashboard.putData("Auto Chooser", autoChooser);
     m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveRobotOriented : driveFieldOrientedDirectAngleSim);
+      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngleSim);
 
       // Configure the trigger bindings
     configureBindings();
@@ -137,7 +138,7 @@ public class RobotContainer {
     joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     //joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
-    joystick2.leftTrigger().toggleOnTrue(m_manip.Intake());//.until((m_manip::coralSensor1IsDetected)));
+    joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
 
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
@@ -154,8 +155,8 @@ public class RobotContainer {
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
-    //joystick2.button(6).onTrue(new ExtendChute(m_Pneumatics));
-    //joystick2.button(7).onTrue(new ExtendClimber (m_Pneumatics));
+    joystick2.button(6).onTrue(new ExtendChute(m_Pneumatics));
+    joystick2.button(7).onTrue(new ExtendClimber (m_Pneumatics));
 
   
     SmartDashboard.putData("Trough", m_elevator.Trough());

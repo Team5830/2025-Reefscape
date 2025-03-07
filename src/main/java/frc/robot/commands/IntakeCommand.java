@@ -12,8 +12,10 @@ public final class IntakeCommand extends SequentialCommandGroup {
 
   public IntakeCommand( Manipulator m_manip) {
     super(
-        m_manip.Intake().until((m_manip::coralSensor1IsDetected))
-        //m_manip.HalfIntake().until(m_manip::coralSensor2IsDetected),
+        //new InstantCommand(m_manip::setIntake).repeatedly()
+        new InstantCommand(m_manip::setIntake).repeatedly().onlyWhile(m_manip::coralSensor1IsNotDetected)
+        //new InstantCommand(m_manip::setHalfIntake).repeatedly().until(m_manip::coralSensor2IsDetected)
+                //m_manip.HalfIntake().repeatedly().until(m_manip::coralSensor2IsDetected)
         //new WaitCommand(.5),
         //new WaitUntilCommand(m_manip::coralSensor1IsNotDetected),
         //m_manip.NoRunRun()
