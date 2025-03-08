@@ -63,8 +63,8 @@ public class Manipulator extends SubsystemBase {
             leftconfig = new SparkMaxConfig();
             rightconfig.idleMode(IdleMode.kCoast);
             leftconfig.idleMode(IdleMode.kCoast);
-            rightconfig.smartCurrentLimit(20);
-            leftconfig.smartCurrentLimit(20);
+            rightconfig.smartCurrentLimit(30);
+            leftconfig.smartCurrentLimit(30);
             var configret = rightmotor.configure(rightconfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
             if (REVLibError.kOk != configret){
                 DriverStation.reportError("Failed to configure right manipulator motor " + configret, true);

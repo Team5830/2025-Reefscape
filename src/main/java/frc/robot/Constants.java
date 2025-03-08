@@ -26,13 +26,13 @@ public final class Constants {
     public static final double driveGearRatio = 6.55; //Check Pinion: 10t, Central Gear: 42t:30t, Second Stage: 16t: total 6.72
     public static final double driveEncoderFactor = (wheelCircumferenceInches*2.54/100)/driveGearRatio; //Value used in JSON swerve config
     public static final double angleGearRatio = 13.37; 
-    //PIDS
-    public static final double driveControllerKp = 0.03;
-    public static final double driveControllerKi = 0;
-    public static final double driveControllerKd = 0.03;
-    public static final double turnControllerKp = .02;
-    public static final double turnControllerKi = 0;
-    public static final double turnControllerKd = 0.002;
+    // //PIDS
+    // public static final double driveControllerKp = 0.03;
+    // public static final double driveControllerKi = 0;
+    // public static final double driveControllerKd = 0.03;
+    // public static final double turnControllerKp = .04;
+    // public static final double turnControllerKi = 0;
+    // public static final double turnControllerKd = 0.002;
   }
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;

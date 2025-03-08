@@ -79,14 +79,14 @@ public class RobotContainer {
 
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
       () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-      () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-      () -> -joystick1.getRawAxis(4));
+      () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+      () -> joystick1.getRawAxis(4));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> -joystick1.getRawAxis(5),
-        () -> -joystick1.getRawAxis(4));
+        () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> joystick1.getRawAxis(5),
+        () -> joystick1.getRawAxis(4));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
         () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
@@ -155,8 +155,8 @@ public class RobotContainer {
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
-    joystick2.button(6).onTrue(new ExtendChute(m_Pneumatics));
-    joystick2.button(7).onTrue(new ExtendClimber (m_Pneumatics));
+    joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
+    joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
 
   
     SmartDashboard.putData("Trough", m_elevator.Trough());

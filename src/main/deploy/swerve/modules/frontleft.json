@@ -18,9 +18,9 @@
     "id": 0,
     "canbus": null
   },
-  "absoluteEncoderInverted": true,
   "inverted": {
-    "drive": true,
+    "drive": false,
     "angle": true
-  }
+  },
+  "absoluteEncoderInverted": true
 }
