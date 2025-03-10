@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
@@ -57,7 +58,7 @@ public class RobotContainer {
   public RobotContainer() {
     NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip));
     NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip));
-    NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip));
+    NamedCommands.registerCommand("TroughScore", Commands.repeatingSequence(new TroughScore(m_manip)).withTimeout(2));
     m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
     // Autochooser must be setup after the named commands
     autoChooser = AutoBuilder.buildAutoChooser("backup");
@@ -138,7 +139,7 @@ public class RobotContainer {
     joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     //joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
-    joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
+    joystick2.leftTrigger().onTrue(new IntakeCommand(m_manip));
 
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
@@ -157,6 +158,8 @@ public class RobotContainer {
 
     joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
     joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
+
+    joystick1.leftBumper().onTrue(new TroughScore(m_manip));
 
   
     SmartDashboard.putData("Trough", m_elevator.Trough());

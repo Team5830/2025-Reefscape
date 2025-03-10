@@ -9,7 +9,7 @@ public final class BasicScore extends SequentialCommandGroup {
  Manipulator manip;
   public BasicScore(Manipulator manip) {
     super(
-      manip.Intake(),
+      manip.Shoot(),
       new WaitCommand(1),
       //new WaitUntilCommand(manip::coralSensor2IsNotDetected),
       manip.NoRunRun()

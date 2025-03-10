@@ -15,7 +15,7 @@ public final class IntakeCommand extends SequentialCommandGroup {
     super(
         new InstantCommand(() -> m_manip.setIntake()),
         new WaitUntilCommand(m_manip::coralSensor1IsDetected),
-        new WaitUntilCommand(m_manip::coralSensor2IsDetected),
+        //new WaitUntilCommand(m_manip::coralSensor2IsDetected),
         new WaitUntilCommand(() -> !m_manip.coralSensor1IsDetected()),
         m_manip.NoRunRun()
         

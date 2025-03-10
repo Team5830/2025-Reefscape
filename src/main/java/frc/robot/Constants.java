@@ -40,7 +40,8 @@ public final class Constants {
   public static final class manipulator{
     public static final int rightmotorchannel = 11;
     public static final int leftmotorchannel = 12;
-    public static final double manispeed = 6*.2;
+    public static final double intakespeed = .8;//6*.2;
+    public static final double shootspeed = 1.2;
     public static final int proximitysensorport1 = 0;
     public static final int proximitysensorport2 = 1;
   }
@@ -62,15 +63,15 @@ public final class Constants {
     public static class Elevator{
       public static final int rightmotor = 14;
       public static final int leftmotor = 17;
-      public static final double ForwardLimit = 50;
+      public static final double ForwardLimit = 50.7;
       public static final double ReverseLimit = 0.0;
-      public static final double p = 0.03;
-      public static final double i = 0.0;
-      public static final double d = 0.05;
+      public static final double p = 0.02;
+      public static final double i = 0.000007;
+      public static final double d = .01;
       public static final double trough = 0;//inches 
-      public static final double LVL1 = 16;//inches 
-      public static final double LeVL2 = 26;//inches
-      public static final double LVel3 = 50;//inches
+      public static final double LVL1 = 10.5;//inches 
+      public static final double LeVL2 = 25;//inches
+      public static final double LVel3 = 51.5;//inches
       public static final double intake = 5; //inchessssss
       public static final double start = 0;
       public static final int DigitalInput = 3;

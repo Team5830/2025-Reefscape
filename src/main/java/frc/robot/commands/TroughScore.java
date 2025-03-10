@@ -9,14 +9,13 @@ public final class TroughScore extends SequentialCommandGroup {
  Manipulator manipul;
   public TroughScore(Manipulator manipul) {
     super(
-      new InstantCommand(manipul::TroughScore),
-      new WaitCommand(1),
-      new WaitUntilCommand(manipul::coralSensor2IsNotDetected),
-      new WaitCommand(0.5),
-      new InstantCommand(manipul::NoRunRun)
+      //manipul.Shoot(),
+      ///new WaitCommand(0.5),
+      manipul.Trough(),
+      new WaitCommand(3),
+      manipul.NoRunRun()
       // Run end commands at this point
     );
-
     addRequirements(manipul);
  this.manipul=manipul;
   }
