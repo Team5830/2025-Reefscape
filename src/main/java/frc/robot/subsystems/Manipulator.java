@@ -5,14 +5,12 @@ import com.revrobotics.sim.SparkRelativeEncoderSim;
 import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
-import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import edu.wpi.first.wpilibj.DigitalInput;
-import com.revrobotics.spark.SparkMax;
+
 import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
@@ -31,7 +29,7 @@ import swervelib.telemetry.SwerveDriveTelemetry;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import com.revrobotics.spark.SparkMax;
+
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.wpilibj.Alert;
@@ -55,46 +53,84 @@ public class Manipulator extends SubsystemBase {
     DigitalInput coralsensor2;
     Debouncer m_debouncer2;
     boolean ismanipon = false;
-    double manispeed = Constants.manipulator.manispeed;
+    double intakespeed = Constants.manipulator.intakespeed;
+    double shootspeed = Constants.manipulator.shootspeed;
     
     public Manipulator(){
         try{
             rightmotor = new SparkFlex(Constants.manipulator.rightmotorchannel, MotorType.kBrushless);
             leftmotor = new SparkFlex(Constants.manipulator.leftmotorchannel, MotorType.kBrushless);
+            rightconfig = new SparkMaxConfig();
+            leftconfig = new SparkMaxConfig();
+            rightconfig.idleMode(IdleMode.kBrake);
+            leftconfig.idleMode(IdleMode.kBrake);
+            rightconfig.smartCurrentLimit(35);
+            leftconfig.smartCurrentLimit(35);
+            var configret = rightmotor.configure(rightconfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+            if (REVLibError.kOk != configret){
+                DriverStation.reportError("Failed to configure right manipulator motor " + configret, true);
+            }
+            configret = leftmotor.configure(leftconfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+            if (REVLibError.kOk != configret){
+                DriverStation.reportError("Failed to configure left manipulator motor " + configret, true);
+            }
+            
             enrider = rightmotor.getEncoder();
             lenroder = leftmotor.getEncoder();
             coralsensor1 = new DigitalInput(Constants.manipulator.proximitysensorport1);
-            m_debouncer1= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
+            m_debouncer1= new Debouncer(0.0125, Debouncer.DebounceType.kBoth);
             coralsensor2 = new DigitalInput(Constants.manipulator.proximitysensorport2);
-            m_debouncer2= new Debouncer(0.1, Debouncer.DebounceType.kBoth);
+            m_debouncer2= new Debouncer(0.0125, Debouncer.DebounceType.kBoth);
         } catch (RuntimeException ex) {
             DriverStation.reportError("Error instantiating manipulator: " + ex.getMessage(), true);
         }
     }
 
+    public void setIntake(){
+        rightmotor.setVoltage(intakespeed);
+        leftmotor.setVoltage(-intakespeed);
+        ismanipon = true;
+      }
+
+
     public Command Intake(){
         return runOnce(
             ()-> {
-            rightmotor.setVoltage(manispeed);
-            leftmotor.setVoltage(-manispeed);
+            rightmotor.setVoltage(intakespeed);
+            leftmotor.setVoltage(-intakespeed);
             ismanipon = true;
           });
+      }
+      public Command Shoot(){
+        return runOnce(
+            ()-> {
+                rightmotor.setVoltage(shootspeed);
+                leftmotor.setVoltage(-shootspeed);
+            ismanipon = true;
+          });
+      }
+
+
+      public void setHalfIntake(){
+        rightmotor.setVoltage(intakespeed/2);
+        leftmotor.setVoltage(-intakespeed/2);
+        ismanipon=true;
       }
     
     public Command HalfIntake(){
         return runOnce(
             ()-> {
-                rightmotor.setVoltage(manispeed/2);
-                leftmotor.setVoltage(-manispeed/2);
+                rightmotor.setVoltage(intakespeed/2);
+                leftmotor.setVoltage(-intakespeed/2);
                 ismanipon=true;
               });
       }
 
-    public Command TroughScore(){
+    public Command Trough(){
         return runOnce(
             ()-> {
-                rightmotor.setVoltage(manispeed);
-                leftmotor.setVoltage(manispeed/2);
+                rightmotor.setVoltage(3.2);
+                leftmotor.setVoltage(-0.5);
                 ismanipon = true;
               });
       }
@@ -111,8 +147,8 @@ public class Manipulator extends SubsystemBase {
     public Command ReverseManip(){
         return runOnce(
             ()-> {
-              rightmotor.setVoltage(-manispeed);
-              leftmotor.setVoltage(manispeed);
+              rightmotor.setVoltage(-intakespeed);
+              leftmotor.setVoltage(intakespeed);
               ismanipon = true;
             });
       }
@@ -124,9 +160,9 @@ public class Manipulator extends SubsystemBase {
     public boolean coralSensor1IsDetected(){
        return m_debouncer1.calculate(!coralsensor1.get());
     }
-    public boolean coralSensorsAreNotDetected(){
-        return coralSensor1IsNotDetected()&&coralSensor2IsNotDetected();
-    }
+   // public boolean coralSensorsAreNotDetected(){
+     //   return coralSensor1IsNotDetected()&&coralSensor2IsNotDetected();
+  //  }
 
     public boolean coralSensor1IsNotDetected(){
         return m_debouncer1.calculate(coralsensor1.get());

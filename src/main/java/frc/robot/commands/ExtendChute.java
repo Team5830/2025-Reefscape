@@ -12,9 +12,9 @@ public class ExtendChute extends SequentialCommandGroup {
 
     public ExtendChute(frc.robot.subsystems.Pneumatics m_Pneumatics){
       super(
-        new InstantCommand(m_Pneumatics::setDoubleForward1),
+        new InstantCommand(m_Pneumatics::toggleChute),
         new WaitCommand(.5),
-        new InstantCommand(m_Pneumatics::setDoubleOFF1));
+        new InstantCommand(m_Pneumatics::setDoubleOFFChute));
         addRequirements(m_Pneumatics);
 
         this.m_Pneumatics=m_Pneumatics;}

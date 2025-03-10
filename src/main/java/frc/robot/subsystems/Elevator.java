@@ -65,7 +65,7 @@ public class Elevator extends SubsystemBase {
         
 
         rightmotorConfig = new SparkMaxConfig();
-        rightmotorConfig.inverted(true);
+        rightmotorConfig.inverted(false);
         rightmotorConfig.encoder.positionConversionFactor(ConversionFactor);
 
         leftmotorConfig = new SparkMaxConfig();
@@ -98,7 +98,7 @@ public class Elevator extends SubsystemBase {
             .i(Constants.Elevator.i)
             .d(Constants.Elevator.d)
             .outputRange(-1, 1);
-        rightmotorConfig.smartCurrentLimit(20);
+        rightmotorConfig.smartCurrentLimit(40);
         /*
         * Apply the configuration to the SPARK MAX.
         *

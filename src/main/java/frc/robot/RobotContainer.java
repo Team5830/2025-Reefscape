@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
@@ -57,7 +58,7 @@ public class RobotContainer {
   public RobotContainer() {
     NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip));
     NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip));
-    NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip));
+    NamedCommands.registerCommand("TroughScore", Commands.repeatingSequence(new TroughScore(m_manip)).withTimeout(2));
     m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
     // Autochooser must be setup after the named commands
     autoChooser = AutoBuilder.buildAutoChooser("backup");
@@ -77,15 +78,16 @@ public class RobotContainer {
       //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
         
 
-    Command driveRobotOriented = m_swerveDrive.driveRobotRelative(() -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-    () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-    () -> -joystick1.getRawAxis(4));
+    Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
+      () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+      () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+      () -> joystick1.getRawAxis(4));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> -joystick1.getRawAxis(5),
-        () -> -joystick1.getRawAxis(4));
+        () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> joystick1.getRawAxis(5),
+        () -> joystick1.getRawAxis(4));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
         () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
@@ -98,7 +100,7 @@ public class RobotContainer {
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
       SmartDashboard.putData("Auto Chooser", autoChooser);
     m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveRobotOriented : driveFieldOrientedDirectAngleSim);
+      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngleSim);
 
       // Configure the trigger bindings
     configureBindings();
@@ -132,20 +134,40 @@ public class RobotContainer {
         this.getPeriod);
       */
 
-   /* 
-    joystick1.a().onTrue(new IntakeCommand(m_manip));
-    joystick1.b().onTrue(new BasicScore(m_manip)); 
+   
+    joystick1.leftTrigger().onTrue(new IntakeCommand(m_manip));
+    joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
+
+    //joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
+    joystick2.leftTrigger().onTrue(new IntakeCommand(m_manip));
+
+    joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
+
     joystick2.a().onTrue(m_elevator.Trough());
     joystick2.x().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
-  */
+    joystick2.rightBumper().onTrue(new BasicScore(m_manip));
+
+   
+    joystick1.a().onTrue(m_elevator.Trough());
+    joystick1.x().onTrue(m_elevator.LVL1());
+    joystick1.y().onTrue(m_elevator.LVL2());
+    joystick1.b().onTrue(m_elevator.LVL3());
+    joystick1.rightBumper().onTrue(new BasicScore(m_manip));
+
+    joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
+    joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
+
+    joystick1.leftBumper().onTrue(new TroughScore(m_manip));
+
+  
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
-    SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
-    SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
-    SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
-    SmartDashboard.putData("RetractChute", new RetractChute(m_Pneumatics));
+    ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
+    //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
+    //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
+    //SmartDashboard.putData("RetractChute", new RetractChute(m_Pneumatics));
 
       //SmartDashboard.putData("Extend", m_release.Extend());
       //SmartDashboard.putData("Retract", m_release.Retract());

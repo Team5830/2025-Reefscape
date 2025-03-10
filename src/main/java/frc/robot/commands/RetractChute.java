@@ -12,9 +12,9 @@ public class RetractChute extends SequentialCommandGroup {
 
     public RetractChute(frc.robot.subsystems.Pneumatics m_Pneumatics){
       super(
-        new InstantCommand(m_Pneumatics::setDoubleReverse1),
+        new InstantCommand(m_Pneumatics::setDoubleReverseChute),
         new WaitCommand(.5),
-        new InstantCommand(m_Pneumatics::setDoubleOFF1));
+        new InstantCommand(m_Pneumatics::setDoubleOFFChute));
         addRequirements(m_Pneumatics);
 
         this.m_Pneumatics=m_Pneumatics;}
