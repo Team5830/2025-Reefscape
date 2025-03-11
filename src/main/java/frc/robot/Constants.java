@@ -74,6 +74,9 @@ public final class Constants {
       public static final double intake = 5; //inchessssss
       public static final double start = 0;
       public static final int DigitalInput = 3;
+      public static final double feedforwardKs=0.0;
+      public static final double feedforwardKv=0.0;
+      public static final double feedforwardKg=0.0;
     
   }
   public static final class vision {

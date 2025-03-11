@@ -73,8 +73,7 @@ public class RobotContainer {
     } catch (RuntimeException ex) {
       DriverStation.reportError("Error instantiating Xboxcontroller2: " + ex.getMessage(), true);
     }
-      //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
-        
+      //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);  
 
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(() -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
     () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
@@ -92,6 +91,10 @@ public class RobotContainer {
         () -> -joystick1.getRawAxis(5),
         () -> joystick1.getRawAxis(4)
       );
+
+      Command raiseElevator = m_elevator.setVoltage(()->MathUtil.applyDeadband(-joystick1.getRawAxis(2), Constants.controller.LEFT_Y_DEADBAND));
+      m_elevator.setDefaultCommand(raiseElevator);
+      
       SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
       SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));

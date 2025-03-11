@@ -16,6 +16,10 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkBase.PersistMode;
 import com.revrobotics.spark.SparkBase.ResetMode;
+
+import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.hardware.jni.HardwareJNI.Context;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkLimitSwitch;
@@ -26,7 +30,8 @@ import com.revrobotics.spark.config.LimitSwitchConfig.Type;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.EncoderConfig;
 
-
+import edu.wpi.first.math.controller.ArmFeedforward;
+import edu.wpi.first.math.controller.ElevatorFeedforward;
 import com.revrobotics.spark.SparkClosedLoopController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -48,7 +53,8 @@ public class Elevator extends SubsystemBase {
     private SparkClosedLoopController RightmotorController;
     private EncoderConfig encoderconfig;
     private DigitalInput limitsensor;
-
+    private final ElevatorFeedforward m_feedforward = new ElevatorFeedforward(Constants.Elevator.feedforwardKs, Constants.Elevator.feedforwardKv, Constants.Elevator.feedforwardKg);
+    private double lastApplied=0.0;
     public Elevator  () {
       try{
         limitsensor = new DigitalInput(Constants.Elevator.DigitalInput);
@@ -98,6 +104,7 @@ public class Elevator extends SubsystemBase {
             .i(Constants.Elevator.i)
             .d(Constants.Elevator.d)
             .outputRange(-1, 1);
+
         rightmotorConfig.smartCurrentLimit(20);
         /*
         * Apply the configuration to the SPARK MAX.
@@ -140,7 +147,9 @@ public void reset(){
 public void move(double height) {
     // var feedforward = m_feedforward.calculate(Rotation2d.fromDegrees(degrees+90).getRadians(), 0);
     //RightmotorController.setFF(feedforward);
-    RightmotorController.setReference(height, ControlType.kPosition);
+    double feedforward = m_feedforward.calculate(height);
+    RightmotorController.setReference(height, ControlType.kPosition, ClosedLoopSlot.kSlot0, feedforward);
+    //RightmotorController.setReference(height, ControlType.kPosition);
     DriverStation.reportWarning(String.format("Elevator Height %f", encoder.getPosition()), false);
   }
   public Command Trough(){
@@ -208,10 +217,23 @@ public void move(double height) {
     return false;
   }
 
+  
+  public Command setVoltage(DoubleSupplier apply) {
+    // Inline construction of command goes here.
+    // Subsystem::RunOnce implicitly requires `this` subsystem.
+    return runOnce(
+        () -> {
+          lastApplied = apply.getAsDouble();
+          rightmotor.setVoltage(lastApplied);
+        });
+  }
+
+
   @Override
   public void periodic() {
     SmartDashboard.putNumber("Elevator",encoder.getPosition());
     SmartDashboard.putNumber("Elevator current",rightmotor.getOutputCurrent());
+    SmartDashboard.putNumber("Applied Elevator Voltage", lastApplied);
     // This method will be called once per scheduler run
   }
 
