@@ -225,7 +225,7 @@ public class Vision
     /**
      * Left Camera
      */
-    LEFT_CAM("FrontCam",
+    FRONT_CAM("FrontCam",
              new Rotation3d(0, Math.toRadians(-24.094), Math.toRadians(30)),
              new Translation3d(Units.inchesToMeters(12.056),
                                Units.inchesToMeters(10.981),
@@ -235,7 +235,7 @@ public class Vision
      * Right Camera
      */
     
-    RIGHT_CAM("RearCam",
+    REAR_CAM("RearCam",
               new Rotation3d(0, Math.toRadians(-24.094), Math.toRadians(-30)),
               new Translation3d(Units.inchesToMeters(12.056),
                                 Units.inchesToMeters(-10.981),
