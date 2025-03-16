@@ -151,7 +151,7 @@ public class RobotContainer {
 
    
     joystick1.a().onTrue(m_elevator.Trough());
-    joystick1.x().onTrue(m_elevator.LVL1());
+    joystick1.x().onTrue(m_swerveDrive.driveToTag());
     joystick1.y().onTrue(m_elevator.LVL2());
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));

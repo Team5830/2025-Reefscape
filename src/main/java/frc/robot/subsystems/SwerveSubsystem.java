@@ -48,6 +48,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.json.simple.parser.ParseException;
+import org.photonvision.PhotonUtils;
 import org.photonvision.targeting.PhotonPipelineResult;
 import swervelib.SwerveController;
 import swervelib.SwerveDrive;
@@ -58,6 +59,7 @@ import swervelib.parser.SwerveDriveConfiguration;
 import swervelib.parser.SwerveParser;
 import swervelib.telemetry.SwerveDriveTelemetry;
 import swervelib.telemetry.SwerveDriveTelemetry.TelemetryVerbosity;
+import edu.wpi.first.math.geometry.Transform3d;
 
 public class SwerveSubsystem extends SubsystemBase
 {
@@ -336,6 +338,37 @@ public class SwerveSubsystem extends SubsystemBase
   {
     // Create a path following command using AutoBuilder. This will also trigger event markers.
     return new PathPlannerAuto(pathName);
+  }
+
+  
+
+  public Command driveToTag(){
+    Command drivecommand = null;
+    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
+      if (results.isPresent())
+      {
+        var result = results.get();
+        if (result.hasTargets())
+        {
+          var target = result.getBestTarget();
+          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(target.getFiducialId());
+          //target.getYaw();
+          //Transform3d trans = target.getBestCameraToTarget();
+          //Pose2d robotPose = swerveDrive.getPose();
+          //Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, targetPose);
+          if (!tagPose.isEmpty()){
+            Pose2d robotPose = swerveDrive.getPose();
+            double distanceMeters = PhotonUtils.getDistanceToPose(robotPose, tagPose.get().toPose2d());
+            // Calculate a translation from the camera to the target.
+            Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, tagPose.get().toPose2d());
+            System.out.println("Target distance Meters"+distanceMeters);
+            System.out.println("Target Yaw"+targetYaw.getDegrees());
+            Translation2d translation = PhotonUtils.estimateCameraToTargetTranslation(distanceMeters, Rotation2d.fromDegrees(-target.getYaw()));
+            drivecommand = driveToPose(new Pose2d(translation,targetYaw));
+          }
+        }
+      }
+      return drivecommand;
   }
 
   /**
