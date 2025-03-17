@@ -36,6 +36,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Config;
 import frc.robot.Constants;
 import frc.robot.subsystems.Vision.Cameras;
@@ -80,6 +81,7 @@ public class SwerveSubsystem extends SubsystemBase
    * PhotonVision class to keep an accurate odometry.
    */
   private       Vision              vision;
+  public int targetTagID = -1;
   /*
   private final Translation2d m_frontLeftLocation = new Translation2d(0.438, 0.438);
   private final Translation2d m_frontRightLocation = new Translation2d(0.438, -0.438);
@@ -180,6 +182,7 @@ public class SwerveSubsystem extends SubsystemBase
     {
       vision.updatePoseEstimation(swerveDrive);
     }
+    testGetTagPose();
   }
 
   @Override
@@ -340,10 +343,34 @@ public class SwerveSubsystem extends SubsystemBase
     return new PathPlannerAuto(pathName);
   }
 
-  
+  public Command testDriveToTag(){
+    //Drive 0.5 meter forward, turn 45 degress
+    Translation2d translation = new Translation2d(0.5,0);
+    Rotation2d rotation = Rotation2d.fromDegrees(45.0);
+    return driveToPose(new Pose2d(translation,rotation));
+  }
+
+  public void testGetTagPose(){
+    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
+    if (results.isPresent())
+      {
+        var result = results.get();
+        if (result.hasTargets())
+        {
+          var target = result.getBestTarget();
+          targetTagID = target.getFiducialId();
+          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(target.getFiducialId());
+          System.out.println("Tag pose X: "+ tagPose.get().getX()+" Y: "+tagPose.get().getY());
+          //return tagPose.get().toPose2d();
+        }
+      }
+      System.out.println("No tag found");
+      targetTagID = -1;
+    //return Pose2d.kZero; //return origin if nothing found
+  }
 
   public Command driveToTag(){
-    Command drivecommand = null;
+    Command drivecommand = new WaitCommand(0.0); //Return valid command if no tag visible
     Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
       if (results.isPresent())
       {
@@ -351,7 +378,8 @@ public class SwerveSubsystem extends SubsystemBase
         if (result.hasTargets())
         {
           var target = result.getBestTarget();
-          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(target.getFiducialId());
+          targetTagID = target.getFiducialId();
+          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(targetTagID);
           //target.getYaw();
           //Transform3d trans = target.getBestCameraToTarget();
           //Pose2d robotPose = swerveDrive.getPose();
@@ -366,7 +394,13 @@ public class SwerveSubsystem extends SubsystemBase
             Translation2d translation = PhotonUtils.estimateCameraToTargetTranslation(distanceMeters, Rotation2d.fromDegrees(-target.getYaw()));
             drivecommand = driveToPose(new Pose2d(translation,targetYaw));
           }
+        }else{
+          System.out.println("No target found");
+          targetTagID = -1;
         }
+      }else{
+        System.out.println("No result found");
+        targetTagID = -1;
       }
       return drivecommand;
   }

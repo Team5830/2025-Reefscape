@@ -26,10 +26,12 @@ import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
 import frc.robot.commands.*;
 import frc.robot.subsystems.*;
 import frc.robot.subsystems.Elevator;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 
@@ -76,8 +78,7 @@ public class RobotContainer {
       DriverStation.reportError("Error instantiating Xboxcontroller2: " + ex.getMessage(), true);
     }
       //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
-        
-
+                  
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
       () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
       () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
@@ -123,6 +124,10 @@ public class RobotContainer {
         new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
 
+        Command setJ1RumbleRight = new InstantCommand(()->joystick1.setRumble(RumbleType.kRightRumble, 0.7));
+        Command setJ1RumbleLeft  = new InstantCommand(()->joystick1.setRumble(RumbleType.kLeftRumble, 0.7));
+        Command setJ1RumbleBoth  = new InstantCommand(()->joystick1.setRumble(RumbleType.kBothRumble, 0.7));
+
       /*    m_swerveDrive.new DriveTeleop(
         m_swerveDrive,
         m_xSpeedLimiter,
@@ -151,8 +156,11 @@ public class RobotContainer {
 
    
     joystick1.a().onTrue(m_elevator.Trough());
+    
+    
     joystick1.x().onTrue(m_swerveDrive.driveToTag());
-    joystick1.y().onTrue(m_elevator.LVL2());
+    //joystick1.x().onTrue(m_swerveDrive.driveToTag().andThen(new ConditionalCommand(setJ1RumbleRight, new WaitCommand(0.0), ()->m_swerveDrive.targetTagID>0)));
+    joystick1.y().onTrue(m_swerveDrive.testDriveToTag());
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
