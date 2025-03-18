@@ -27,8 +27,10 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.commands.*;
-import frc.robot.subsystems.*;
+import frc.robot.subsystems.Manipulator;
+import frc.robot.subsystems.Algae;
 import frc.robot.subsystems.Elevator;
+import frc.robot.subsystems.SwerveSubsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
@@ -41,7 +43,7 @@ import edu.wpi.first.wpilibj2.command.button.JoystickButton;
  */
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
-  private ExampleSubsystem m_exampleSubsystem;
+  //private ExampleSubsystem m_exampleSubsystem;
   private CommandXboxController joystick1;
   private CommandXboxController joystick2;
   //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
@@ -51,6 +53,7 @@ public class RobotContainer {
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
+   private final Algae m_algae = new Algae();
   //private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
@@ -63,7 +66,7 @@ public class RobotContainer {
     // Autochooser must be setup after the named commands
     autoChooser = AutoBuilder.buildAutoChooser("backup");
     
-    m_exampleSubsystem = new ExampleSubsystem();
+    //m_exampleSubsystem = new ExampleSubsystem();
     // Another option that allows you to specify the default auto by its name
     try {
       joystick1 = new CommandXboxController(Constants.controller.xboxPort1);
@@ -99,6 +102,9 @@ public class RobotContainer {
       SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
       SmartDashboard.putData("Auto Chooser", autoChooser);
+      SmartDashboard.putData("Arm up", m_algae.up());
+      SmartDashboard.putData("Arm down", m_algae.down());
+      SmartDashboard.putData("Arm start", m_algae.start());
     m_swerveDrive.setDefaultCommand(
       !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngleSim);
 
@@ -118,11 +124,11 @@ public class RobotContainer {
    */
   private void configureBindings() {
     // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
-    new Trigger(m_exampleSubsystem::exampleCondition)
+    /*new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
         new Trigger(m_exampleSubsystem::exampleCondition)
         .onTrue(new ExampleCommand(m_exampleSubsystem));
-
+      */
       /*    m_swerveDrive.new DriveTeleop(
         m_swerveDrive,
         m_xSpeedLimiter,

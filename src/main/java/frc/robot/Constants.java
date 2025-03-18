@@ -59,15 +59,17 @@ public final class Constants {
     
 
     }
+    
     public static final class Algae{
       public static final int algotorPort = 9;
-      public static final double p = .03;
+      public static final double p = 10.0;
       public static final double i = 0;
       public static final double d = .01;
-      public static final double ForwardLimit = 135;
+      public static final double ForwardLimit = 110;
       public static final double ReverseLimit = 0;
-      public static final double down = 45;
-      public static final double up = 135;
+      public static final double down = 85;
+      public static final double up = 45;
+      public static final double start = 0;
     }
 
     public static class Elevator{
