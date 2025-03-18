@@ -338,6 +338,75 @@ public class SwerveSubsystem extends SubsystemBase
     return new PathPlannerAuto(pathName);
   }
 
+  public Command testDriveToTag(){
+    //Drive 0.5 meter forward, turn 45 degress
+    Translation2d translation = new Translation2d(0.0001,0);
+    Rotation2d rotation = Rotation2d.fromDegrees(0.0);
+    return driveToPose(new Pose2d(translation,rotation));
+  }
+
+  public void testGetTagPose(){
+    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult(); 
+    if (results.isPresent())
+      {
+      //  var results = Cameras.FRONT_CAM.getLatestResult(); 
+        var result = results.get();
+        if (result.hasTargets())
+        {
+          var target = result.getBestTarget();
+          targetTagID = target.getFiducialId();
+          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(target.getFiducialId());
+          System.out.println("Tag pose X: "+ tagPose.get().getX()+" Y: "+tagPose.get().getY());
+          //return tagPose.get().toPose2d();
+        }
+      }else{
+      //System.out.println("No tag found");
+      targetTagID = -1;
+      }
+    //return Pose2d.kZero; //return origin if nothing found
+  }
+
+  public Command driveToTag(){
+<<<<<<< Updated upstream
+    Command drivecommand = new WaitCommand(0.0); //Return valid command if no tag visible
+=======
+    Command drivecommand =  new WaitCommand(0.0);
+>>>>>>> Stashed changes
+    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
+      if (results.isPresent())
+      {
+        var result = results.get();
+        if (result.hasTargets())
+        {
+          var target = result.getBestTarget();
+          targetTagID = target.getFiducialId();
+          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(targetTagID);
+          //target.getYaw();
+          //Transform3d trans = target.getBestCameraToTarget();
+          //Pose2d robotPose = swerveDrive.getPose();
+          //Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, targetPose);
+          if (!tagPose.isEmpty()){
+            Pose2d robotPose = swerveDrive.getPose();
+            double distanceMeters = PhotonUtils.getDistanceToPose(robotPose, tagPose.get().toPose2d());
+            // Calculate a translation from the camera to the target.
+            Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, tagPose.get().toPose2d());
+            System.out.println("Target distance Meters"+distanceMeters);
+            System.out.println("Target Yaw"+targetYaw.getDegrees());
+            Translation2d translation = PhotonUtils.estimateCameraToTargetTranslation(distanceMeters, Rotation2d.fromDegrees(-target.getYaw()));
+            drivecommand = driveToPose(new Pose2d(translation,targetYaw));
+          }
+        }else{
+          System.out.println("No target found");
+          targetTagID = -1;
+        }
+      }else{
+        System.out.println("No result found");
+        targetTagID = -1;
+      }
+      return drivecommand;
+  }
+
+>>>>>>> Stashed changes
   /**
    * Use PathPlanner Path finding to go to a point on the field.
    *

@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.commands.*;
 import frc.robot.subsystems.*;
+import frc.robot.subsystems.Algae;
 import frc.robot.subsystems.Elevator;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -51,7 +52,8 @@ public class RobotContainer {
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
-  private final Pneumatics m_Pneumatics = new Pneumatics();
+  private final Algae m_algae = new Algae();
+  //private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
@@ -144,6 +146,8 @@ public class RobotContainer {
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     joystick2.a().onTrue(m_elevator.Trough());
+    //joystick2.x().onTrue(m_elevator.LVL1());
+    joystick2.x().onTrue(m_swerveDrive.driveToTag());
     joystick2.x().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
@@ -156,14 +160,18 @@ public class RobotContainer {
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
-    joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
-    joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
+    //joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
+    //joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
 
     joystick1.leftBumper().onTrue(new TroughScore(m_manip));
 
   
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
+    SmartDashboard.putData("Arm up", m_algae.up());
+    SmartDashboard.putData("Arm down", m_algae.down());
+    SmartDashboard.putData("Arm start", m_algae.start());
+    SmartDashboard.putData("LineUp", m_swerveDrive.driveToTag());
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
     //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
     //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));

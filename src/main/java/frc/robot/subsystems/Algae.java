@@ -11,6 +11,7 @@ import com.revrobotics.spark.config.LimitSwitchConfig.Type;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -25,9 +26,8 @@ public class Algae extends SubsystemBase {
 
 public Algae (){
     try{
-
-        encogae = algotor.getEncoder();
         algotor = new SparkMax(Constants.Algae.algotorPort, MotorType.kBrushless);
+        encogae = algotor.getEncoder();
         double ConversionFactor = 72;
         algaenfig = new SparkMaxConfig();
         algaenfig.inverted(false);
@@ -60,4 +60,11 @@ public void move(double angle) {
   }
   public Command down(){return runOnce(()-> {move(Constants.Algae.down);});}
   public Command up(){return runOnce(()-> {move(Constants.Algae.up);});}
-}
+  public Command start(){return runOnce(()-> {move(Constants.Algae.start);});}
+@Override
+  public void periodic() {
+    SmartDashboard.putNumber("Arm",encogae.getPosition());
+    SmartDashboard.putNumber("Arm current",algotor.getOutputCurrent());
+    // This method will be called once per scheduler run
+  
+}}
