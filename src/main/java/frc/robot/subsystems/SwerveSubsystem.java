@@ -227,9 +227,9 @@ public class SwerveSubsystem extends SubsystemBase
           // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds. Also optionally outputs individual module feedforwards
           new PPHolonomicDriveController(
               // PPHolonomicController is the built in path following controller for holonomic drive trains
-              new PIDConstants(5.0, 0.0, 0.0),
+              new PIDConstants(1.0, 0.0, 0.0),
               // Translation PID constants
-              new PIDConstants(5.0, 0.0, 0.0)
+              new PIDConstants(1.0, 0.0, 0.0)
               // Rotation PID constants
           ),
           config,
@@ -345,15 +345,16 @@ public class SwerveSubsystem extends SubsystemBase
 
   public Command testDriveToTag(){
     //Drive 0.5 meter forward, turn 45 degress
-    Translation2d translation = new Translation2d(0.5,0);
-    Rotation2d rotation = Rotation2d.fromDegrees(45.0);
+    Translation2d translation = new Translation2d(0.0001,0);
+    Rotation2d rotation = Rotation2d.fromDegrees(0.0);
     return driveToPose(new Pose2d(translation,rotation));
   }
 
   public void testGetTagPose(){
-    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
+    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult(); 
     if (results.isPresent())
       {
+      //  var results = Cameras.FRONT_CAM.getLatestResult(); 
         var result = results.get();
         if (result.hasTargets())
         {
@@ -363,9 +364,10 @@ public class SwerveSubsystem extends SubsystemBase
           System.out.println("Tag pose X: "+ tagPose.get().getX()+" Y: "+tagPose.get().getY());
           //return tagPose.get().toPose2d();
         }
-      }
-      System.out.println("No tag found");
+      }else{
+      //System.out.println("No tag found");
       targetTagID = -1;
+      }
     //return Pose2d.kZero; //return origin if nothing found
   }
 
@@ -415,7 +417,7 @@ public class SwerveSubsystem extends SubsystemBase
   {
 // Create the constraints to use while pathfinding
     PathConstraints constraints = new PathConstraints(
-        swerveDrive.getMaximumChassisVelocity(), 4.0,
+        swerveDrive.getMaximumChassisVelocity(), 1.0,
         swerveDrive.getMaximumChassisAngularVelocity(), Units.degreesToRadians(720));
 
 // Since AutoBuilder is configured, we can use it to build pathfinding commands
