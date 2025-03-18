@@ -51,7 +51,7 @@ public class RobotContainer {
   //private final Release m_release = new Release();
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
-  private final Pneumatics m_Pneumatics = new Pneumatics();
+  //private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
@@ -151,13 +151,13 @@ public class RobotContainer {
 
    
     joystick1.a().onTrue(m_elevator.Trough());
-    joystick1.x().onTrue(m_swerveDrive.driveToTag());
+    joystick1.x().onTrue(m_elevator.LVL1());
     joystick1.y().onTrue(m_elevator.LVL2());
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
-    joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
-    joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
+    //joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
+    //joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
 
     joystick1.leftBumper().onTrue(new TroughScore(m_manip));
 

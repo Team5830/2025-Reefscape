@@ -41,7 +41,7 @@ public final class Constants {
     public static final int rightmotorchannel = 11;
     public static final int leftmotorchannel = 12;
     public static final double intakespeed = .8;//6*.2;
-    public static final double shootspeed = 1.2;
+    public static final double shootspeed = 2.0; //1.2;
     public static final int proximitysensorport1 = 0;
     public static final int proximitysensorport2 = 1;
   }
