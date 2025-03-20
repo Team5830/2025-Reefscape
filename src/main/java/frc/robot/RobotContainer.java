@@ -149,7 +149,8 @@ public class RobotContainer {
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     joystick2.a().onTrue(m_elevator.Trough());
-    joystick2.x().onTrue(m_elevator.LVL1());
+    //joystick2.x().onTrue(m_elevator.LVL1());
+    joystick2.x().onTrue(m_swerveDrive.testDriveToTag());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
     joystick2.rightBumper().onTrue(new BasicScore(m_manip));
@@ -173,6 +174,7 @@ public class RobotContainer {
     SmartDashboard.putData("Drive to Left of Tag", m_swerveDrive.testDriveToTagLeft());
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
+    SmartDashboard.putData("Tag Pose", new InstantCommand(m_swerveDrive::testGetTagPose));
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
     //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
     //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
