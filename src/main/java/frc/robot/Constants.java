@@ -40,8 +40,8 @@ public final class Constants {
   public static final class manipulator{
     public static final int rightmotorchannel = 11;
     public static final int leftmotorchannel = 12;
-    public static final double intakespeed = .8;//6*.2;
-    public static final double shootspeed = 2.0; //1.2;
+    public static final double intakespeed = 3;//6*.2;
+    public static final double shootspeed = 4.0; //1.2;
     public static final int proximitysensorport1 = 0;
     public static final int proximitysensorport2 = 1;
   }
@@ -62,13 +62,13 @@ public final class Constants {
     
     public static final class Algae{
       public static final int algotorPort = 9;
-      public static final double p = 10.0;
+      public static final double p = 0.005;
       public static final double i = 0;
-      public static final double d = .01;
-      public static final double ForwardLimit = 110;
+      public static final double d = 0;
+      public static final double ForwardLimit = 130;
       public static final double ReverseLimit = 0;
-      public static final double down = 85;
-      public static final double up = 45;
+      public static final double down = 120;
+      public static final double up = 35;
       public static final double start = 0;
     }
 

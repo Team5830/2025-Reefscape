@@ -28,7 +28,7 @@ public Algae (){
     try{
         algotor = new SparkMax(Constants.Algae.algotorPort, MotorType.kBrushless);
         encogae = algotor.getEncoder();
-        double ConversionFactor = 72;
+        double ConversionFactor = 30;
         algaenfig = new SparkMaxConfig();
         algaenfig.inverted(false);
         algaenfig.encoder.positionConversionFactor(ConversionFactor);
@@ -44,7 +44,7 @@ public Algae (){
             .i(Constants.Algae.i)
             .d(Constants.Algae.d)
             .outputRange(-1, 1);
-            var configret = algotor.configure(algaenfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+        var configret = algotor.configure(algaenfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
         if (REVLibError.kOk != configret){
           DriverStation.reportError("Failed to configure algae motor " + configret, true);
         }

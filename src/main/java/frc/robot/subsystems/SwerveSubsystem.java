@@ -180,6 +180,7 @@ public class SwerveSubsystem extends SubsystemBase
     {
       vision.updatePoseEstimation(swerveDrive);
     }
+    //testGetTag();
   }
 
   @Override
@@ -340,7 +341,25 @@ public class SwerveSubsystem extends SubsystemBase
     return new PathPlannerAuto(pathName);
   }
 
-  
+  void testGetTag(){
+    var ret = GetTargetTag();
+  }
+
+  public Pose2d GetTargetTag(){
+    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if(result.hasTargets()){
+      var target = result.getBestTarget();
+      int targetTagID = target.getFiducialId();
+
+      var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(target.getFiducialId());
+      System.out.println("Tag X"+target.getBestCameraToTarget().getX()+" Y: "+target.getBestCameraToTarget().getY());
+      return tagPose.get().toPose2d();
+    }
+    else{
+      System.out.println("No tag found");
+    }
+    return swerveDrive.getPose();
+  }
 
   public Command driveToTag(){
     Command drivecommand = null;

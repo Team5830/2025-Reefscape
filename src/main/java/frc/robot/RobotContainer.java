@@ -150,16 +150,16 @@ public class RobotContainer {
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     joystick2.a().onTrue(m_elevator.Trough());
-    joystick2.x().onTrue(m_elevator.LVL1());
+    joystick2.y().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
     joystick2.rightBumper().onTrue(new BasicScore(m_manip));
 
    
-    joystick1.a().onTrue(m_elevator.Trough());
-    joystick1.x().onTrue(m_elevator.LVL1());
-    joystick1.y().onTrue(m_elevator.LVL2());
-    joystick1.b().onTrue(m_elevator.LVL3());
+    joystick1.a().onTrue(m_algae.down());
+    joystick1.x().onTrue(m_algae.start());
+    //joystick1.y().onTrue(m_elevator.LVL2());
+    //joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
     //joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
