@@ -7,11 +7,13 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.Meter;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.commands.PathfindingCommand;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.GoalEndState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.DriveFeedforwards;
@@ -24,6 +26,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.trajectory.Trajectory;
@@ -39,11 +42,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Config;
 import frc.robot.Constants;
+import frc.robot.Constants.controller;
 import frc.robot.subsystems.Vision.Cameras;
 import java.io.File;
 import java.io.IOException;
 //import java.rmi.RMISecurityException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.DoubleSupplier;
@@ -51,6 +56,12 @@ import java.util.function.Supplier;
 import org.json.simple.parser.ParseException;
 import org.photonvision.PhotonUtils;
 import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.targeting.PhotonTrackedTarget;
+import com.pathplanner.lib.path.PathPoint;
+import com.pathplanner.lib.path.RotationTarget;
+import com.pathplanner.lib.path.Waypoint;
+import com.pathplanner.lib.path.PathPlannerPath;
+
 import swervelib.SwerveController;
 import swervelib.SwerveDrive;
 import swervelib.SwerveDriveTest;
@@ -182,7 +193,7 @@ public class SwerveSubsystem extends SubsystemBase
     {
       vision.updatePoseEstimation(swerveDrive);
     }
-    testGetTagPose();
+    //testGetTagPose();
   }
 
   @Override
@@ -262,52 +273,6 @@ public class SwerveSubsystem extends SubsystemBase
   }
 
   /**
-   * Get the distance to the speaker.
-   *
-   * @return Distance to speaker in meters.
-   */
-  public double getDistanceToSpeaker()
-  {
-    int allianceAprilTag = DriverStation.getAlliance().get() == Alliance.Blue ? 7 : 4;
-    // Taken from PhotonUtils.getDistanceToPose
-    Pose3d speakerAprilTagPose = aprilTagFieldLayout.getTagPose(allianceAprilTag).get();
-    return getPose().getTranslation().getDistance(speakerAprilTagPose.toPose2d().getTranslation());
-  }
-
-  /**
-   * Get the yaw to aim at the speaker.
-   *
-   * @return {@link Rotation2d} of which you need to achieve.
-   */
-  public Rotation2d getSpeakerYaw()
-  {
-    int allianceAprilTag = DriverStation.getAlliance().get() == Alliance.Blue ? 7 : 4;
-    // Taken from PhotonUtils.getYawToPose()
-    Pose3d        speakerAprilTagPose = aprilTagFieldLayout.getTagPose(allianceAprilTag).get();
-    Translation2d relativeTrl         = speakerAprilTagPose.toPose2d().relativeTo(getPose()).getTranslation();
-    return new Rotation2d(relativeTrl.getX(), relativeTrl.getY()).plus(swerveDrive.getOdometryHeading());
-  }
-
-  /**
-   * Aim the robot at the speaker.
-   *
-   * @param tolerance Tolerance in degrees.
-   * @return Command to turn the robot to the speaker.
-   */
-  public Command aimAtSpeaker(double tolerance)
-  {
-    SwerveController controller = swerveDrive.getSwerveController();
-    return run(
-        () -> {
-          ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(0, 0,
-                                                   controller.headingCalculate(getHeading().getRadians(),
-                                                                               getSpeakerYaw().getRadians()),
-                                                                       getHeading());
-          drive(speeds);
-        }).until(() -> Math.abs(getSpeakerYaw().minus(getHeading()).getDegrees()) < tolerance);
-  }
-
-  /**
    * Aim the robot at the target returned by PhotonVision.
    *
    * @return A {@link Command} which will run the alignment.
@@ -345,65 +310,128 @@ public class SwerveSubsystem extends SubsystemBase
 
   public Command testDriveToTag(){
     //Drive 0.5 meter forward, turn 45 degress
-    Translation2d translation = new Translation2d(0.5,0);
+    //Start at current position
+    
+    Translation2d translation = new Translation2d(swerveDrive.getPose().getX()+0.5,swerveDrive.getPose().getY()+0);
     Rotation2d rotation = Rotation2d.fromDegrees(45.0);
     return driveToPose(new Pose2d(translation,rotation));
   }
 
-  public void testGetTagPose(){
-    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
-    if (results.isPresent())
-      {
-        var result = results.get();
-        if (result.hasTargets())
-        {
+  public Pose2d GetTargetTag(){
+    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if (result.hasTargets()){
           var target = result.getBestTarget();
           targetTagID = target.getFiducialId();
+          
           var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(target.getFiducialId());
-          System.out.println("Tag pose X: "+ tagPose.get().getX()+" Y: "+tagPose.get().getY());
-          //return tagPose.get().toPose2d();
-        }
-      }
-      System.out.println("No tag found");
-      targetTagID = -1;
-    //return Pose2d.kZero; //return origin if nothing found
-  }
-
-  public Command driveToTag(){
-    Command drivecommand = new WaitCommand(0.0); //Return valid command if no tag visible
-    Optional<PhotonPipelineResult> results = Cameras.FRONT_CAM.getLatestResult();
-      if (results.isPresent())
-      {
-        var result = results.get();
-        if (result.hasTargets())
-        {
-          var target = result.getBestTarget();
-          targetTagID = target.getFiducialId();
-          var tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(targetTagID);
-          //target.getYaw();
-          //Transform3d trans = target.getBestCameraToTarget();
-          //Pose2d robotPose = swerveDrive.getPose();
-          //Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, targetPose);
-          if (!tagPose.isEmpty()){
-            Pose2d robotPose = swerveDrive.getPose();
-            double distanceMeters = PhotonUtils.getDistanceToPose(robotPose, tagPose.get().toPose2d());
-            // Calculate a translation from the camera to the target.
-            Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, tagPose.get().toPose2d());
-            System.out.println("Target distance Meters"+distanceMeters);
-            System.out.println("Target Yaw"+targetYaw.getDegrees());
-            Translation2d translation = PhotonUtils.estimateCameraToTargetTranslation(distanceMeters, Rotation2d.fromDegrees(-target.getYaw()));
-            drivecommand = driveToPose(new Pose2d(translation,targetYaw));
-          }
-        }else{
-          System.out.println("No target found");
-          targetTagID = -1;
-        }
+          System.out.println("Tag X"+target.getBestCameraToTarget().getX()+" Y: " +target.getBestCameraToTarget().getY());
+          return tagPose.get().toPose2d();
       }else{
-        System.out.println("No result found");
+        System.out.println("No tag found");
         targetTagID = -1;
       }
-      return drivecommand;
+    return swerveDrive.getPose(); //return current position if nothing found
   }
+
+  public Command testDriveToTag2(){
+    //Drives to a field position facing Apriltag
+    int tagID = 20;
+    Pose2d targetPose = swerveDrive.getPose(); //If nothing found return robot pose 
+    Optional<Pose3d> tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(tagID);
+    if (tagPose.isPresent()){
+      Pose2d tempPose = tagPose.get().toPose2d();
+      Translation2d translation = new Translation2d(tempPose.getX(), tempPose.getY());
+      Rotation2d rotation = tempPose.getRotation();
+      targetPose = new Pose2d(translation,rotation.plus(Rotation2d.fromDegrees(180))); //Rotate 180 degress to face tag
+    }
+    return driveToTag(targetPose);
+  }
+
+
+  //Posts are 13 inches from center to center, so shift should be (13*2.54/100)/2 = 0.165 m
+  public Command testDriveToTagLeft(){
+    //Drives to a field position to the left of AprilTag
+    int tagID = 20;
+    Pose2d targetpose = swerveDrive.getPose();
+    //To shift right or left add a twist 
+    Twist2d tagOffset = new Twist2d(0,-0.165,0); //X,Y, Theta changes in Pose to apply to target, positive Y is to the left
+    Optional<Pose3d> tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(tagID);
+    if (tagPose.isPresent()){
+      Pose2d shiftedPose = tagPose.get().toPose2d().exp(tagOffset);
+      Translation2d translation = new Translation2d(shiftedPose.getX(), shiftedPose.getY());
+      Rotation2d rotation = shiftedPose.getRotation();
+      targetpose = new Pose2d(translation,rotation.plus(Rotation2d.fromDegrees(180)));
+    }
+    return driveToTag(targetpose);
+  }
+
+  public Command testDriveToTagRight(){
+    //Drives to a field position to the left of AprilTag
+    int tagID = 20;
+    Pose2d targetpose = swerveDrive.getPose();
+    //To shift right or left add a twist 
+    Twist2d tagOffset = new Twist2d(0,0.165,0); //X,Y, Theta changes in Pose to apply to target, positive Y is to the left
+    Optional<Pose3d> tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(tagID);
+    if (tagPose.isPresent()){
+      Pose2d shiftedPose = tagPose.get().toPose2d().exp(tagOffset);
+      Translation2d translation = new Translation2d(shiftedPose.getX(), shiftedPose.getY());
+      Rotation2d rotation = shiftedPose.getRotation();
+      targetpose = new Pose2d(translation,rotation.plus(Rotation2d.fromDegrees(180)));
+    }
+    return driveToTag(targetpose);
+  }
+
+  public Command driveToTag(Pose2d tagPose){
+    //Command drivecommand = new WaitCommand(0.0); //Return valid command if no tag visible
+    //Pose2d tagPose = GetTargetTag();
+    Translation2d translation = new Translation2d(tagPose.getX(),tagPose.getY());
+    //Rotation2d rotation = Rotation2d.fromDegrees);
+    return driveToPose(new Pose2d(translation,tagPose.getRotation()));
+      // Create a list of waypoints from poses. Each pose represents one waypoint.
+      // The rotation component of the pose should be the direction of travel. Do not use holonomic rotation.
+
+      /*
+        double x = swerveDrive.getPose().getX();
+        double y = swerveDrive.getPose().getY();
+        Rotation2d rot = swerveDrive.getPose().getRotation();
+        double finalrotation = tagPose.getRotation().getDegrees();
+        System.out.println("x: "+ tagPose.get().getX()+" y: "+tagPose.get().getY()+" rot: " +finalrotation);
+        List<Waypoint> waypoints = PathPlannerPath.waypointsFromPoses(
+                new Pose2d(x,y, rot),
+                new Pose2d(tagPose.get().getX(),tagPose.get().getY(), tagPose.get().getRotation().toRotation2d())
+        );
+          
+            PathConstraints constraints = new PathConstraints(3.0, 3.0, 2 * Math.PI, 4 * Math.PI); // The constraints for this path.
+            // PathConstraints constraints = PathConstraints.unlimitedConstraints(12.0); // You can also use unlimited constraints, only limited by motor torque and nominal battery voltage
+
+            // Create the path using the waypoints created above
+            PathPlannerPath path;
+            try{
+              path = new PathPlannerPath(
+                    waypoints,
+                    constraints,
+                    null, // The ideal starting state, this is only relevant for pre-planned paths, so can be null for on-the-fly paths.
+                    new GoalEndState(0.0, Rotation2d.fromDegrees(finalrotation))); // Goal end state. You can set a holonomic rotation here. If using a differential drivetrain, the rotation will have no effect.
+                    path.preventFlipping = true;
+            } catch(Exception e){
+                    DriverStation.reportError(e.toString(), true);
+            }
+            // Prevent the path from being flipped if the coordinates are already correct  
+          //double distanceMeters = PhotonUtils.getDistanceToPose(robotPose, tagPose.get().toPose2d());
+          // Calculate a translation from the camera to the target.
+          //Rotation2d targetYaw = PhotonUtils.getYawToPose(robotPose, tagPose.get().toPose2d());
+          //System.out.println("Target distance Meters"+distanceMeters);
+          //System.out.println("Target Yaw"+targetYaw.getDegrees());
+          //Translation2d translation = PhotonUtils.estimateCameraToTargetTranslation(distanceMeters, Rotation2d.fromDegrees(-target.getYaw()));
+          //drivecommand = driveToPose(new Pose2d(translation,targetYaw));
+          //drivecommand = AutoBuilder.followPath(path);
+        //}else{
+        //  System.out.println("No tag pose");
+       // }
+      return drivecommand;
+      */
+  }
+  
 
   /**
    * Use PathPlanner Path finding to go to a point on the field.

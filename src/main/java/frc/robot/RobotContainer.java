@@ -80,13 +80,13 @@ public class RobotContainer {
       //private final GenericHID flyskyController = new GenericHID(Constants.controller.flyskyPort);
                   
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
-      () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-      () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-      () -> joystick1.getRawAxis(4));
+      () -> Math.pow(MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),3),
+      () -> Math.pow(MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),3),
+      () -> Math.pow(joystick1.getRawAxis(4),3));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> Math.pow(MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),3),
+        () -> Math.pow(MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),3),
         () -> joystick1.getRawAxis(5),
         () -> joystick1.getRawAxis(4));
 
@@ -157,10 +157,9 @@ public class RobotContainer {
    
     joystick1.a().onTrue(m_elevator.Trough());
     
-    
-    joystick1.x().onTrue(m_swerveDrive.driveToTag());
+    //joystick1.x().onTrue(m_swerveDrive.driveToTag());
     //joystick1.x().onTrue(m_swerveDrive.driveToTag().andThen(new ConditionalCommand(setJ1RumbleRight, new WaitCommand(0.0), ()->m_swerveDrive.targetTagID>0)));
-    joystick1.y().onTrue(m_swerveDrive.testDriveToTag());
+    joystick1.y().toggleOnTrue(m_swerveDrive.testDriveToTag());
     joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip));
 
@@ -169,7 +168,9 @@ public class RobotContainer {
 
     joystick1.leftBumper().onTrue(new TroughScore(m_manip));
 
-  
+    SmartDashboard.putData("Drive to Tag", m_swerveDrive.testDriveToTag2());
+    SmartDashboard.putData("Drive to Right of Tag", m_swerveDrive.testDriveToTagRight());
+    SmartDashboard.putData("Drive to Left of Tag", m_swerveDrive.testDriveToTagLeft());
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
