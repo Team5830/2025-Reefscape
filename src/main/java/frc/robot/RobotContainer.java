@@ -150,7 +150,7 @@ public class RobotContainer {
     joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
 
     joystick2.a().onTrue(m_elevator.Trough());
-    joystick2.y().onTrue(m_elevator.LVL1());
+    joystick2.x().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
     joystick2.rightBumper().onTrue(new BasicScore(m_manip));

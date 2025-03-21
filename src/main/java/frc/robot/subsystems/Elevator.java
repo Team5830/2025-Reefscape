@@ -48,6 +48,7 @@ public class Elevator extends SubsystemBase {
     private SparkClosedLoopController RightmotorController;
     private EncoderConfig encoderconfig;
     private DigitalInput limitsensor;
+    public boolean ElevatorUp = false;
 
     public Elevator  () {
       try{
@@ -142,6 +143,14 @@ public void move(double height) {
     //RightmotorController.setFF(feedforward);
     RightmotorController.setReference(height, ControlType.kPosition);
     DriverStation.reportWarning(String.format("Elevator Height %f", encoder.getPosition()), false);
+   
+    if (height > 5.0) {
+      ElevatorUp = true;
+    }
+    else {
+      ElevatorUp = false;
+    }
+
   }
   public Command Trough(){
     return runOnce(
@@ -212,6 +221,7 @@ public void move(double height) {
   public void periodic() {
     SmartDashboard.putNumber("Elevator",encoder.getPosition());
     SmartDashboard.putNumber("Elevator current",rightmotor.getOutputCurrent());
+    SmartDashboard.putBoolean("ElevatorUp", ElevatorUp);
     // This method will be called once per scheduler run
   }
 
