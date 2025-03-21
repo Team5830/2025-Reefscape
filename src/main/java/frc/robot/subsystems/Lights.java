@@ -16,13 +16,13 @@ import edu.wpi.first.wpilibj.LEDPattern.GradientType;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard; 
 
 public class Lights extends SubsystemBase {
-    AddressableLED m_led  = new AddressableLED(0);
+    AddressableLED m_led  = new AddressableLED(1);
     AddressableLEDBuffer m_ledBuffer = new AddressableLEDBuffer(150);
     Distance LED_SPACING = Meters.of(16.0*12*0.0254 / 150);
     int brightness = 20;
     // The below pattern should be periodically applied
     // To create a new pattern commands should just change the pattern
-    LEDPattern ledPattern = LEDPattern.kOff;
+    LEDPattern ledPattern = LEDPattern.solid(Color.kBlue);//LEDPattern.kOff;
     Boolean scroll = false;
      // Reuse buffer
     // Length is expensive to set, so only set it once, then just update data
@@ -73,12 +73,22 @@ public class Lights extends SubsystemBase {
             System.out.println("Green light command");
             });
         }
+    public Command pink(){       
+        return runOnce(
+            () -> {
+            // Create an LED pattern that sets the entire strip to solid green
+            ledPattern = LEDPattern.solid(Color.kLimeGreen);
+            ledPattern.atBrightness(Percent.of(brightness));
+            scroll = false;
+            System.out.println("Pink light command");
+            });
+        }
 
     public Command rainbow(){       
         return runOnce(
             () -> {
             // Create an LED pattern that sets the entire strip to solid green
-            ledPattern = LEDPattern.rainbow(255, 10);
+            ledPattern = LEDPattern.rainbow(255, 40);
             scroll = true;
             System.out.println("Rainbow light command");
             });

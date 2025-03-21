@@ -7,17 +7,22 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
+import frc.robot.subsystems.Lights;
+
 
 public final class IntakeCommand extends SequentialCommandGroup {
  Manipulator m_manip;
 
-  public IntakeCommand( Manipulator m_manip) {
+  public IntakeCommand( Manipulator m_manip, Lights m_Lights) {
     super(
+        m_Lights.pink(),
         new InstantCommand(() -> m_manip.setIntake()),
         new WaitUntilCommand(m_manip::coralSensor1IsDetected),
         //new WaitUntilCommand(m_manip::coralSensor2IsDetected),
         new WaitUntilCommand(() -> !m_manip.coralSensor1IsDetected()),
-        m_manip.NoRunRun()
+        m_manip.NoRunRun(),
+        m_Lights.off()
+
         
     
     //new InstantCommand(m_manip::setIntake).repeatedly()

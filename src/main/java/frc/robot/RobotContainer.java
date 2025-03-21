@@ -29,6 +29,8 @@ import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.commands.*;
 import frc.robot.subsystems.Manipulator;
 import frc.robot.subsystems.Algae;
+import frc.robot.subsystems.Lights;
+
 import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.SwerveSubsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -54,13 +56,15 @@ public class RobotContainer {
   private final Manipulator m_manip = new Manipulator();
   private final Elevator m_elevator = new Elevator();
    private final Algae m_algae = new Algae();
+   private final Lights m_Lights = new Lights();
+
   //private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
-    NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip));
-    NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip));
+    NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip, m_Lights));
+    NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip,m_Lights));
     NamedCommands.registerCommand("TroughScore", Commands.repeatingSequence(new TroughScore(m_manip)).withTimeout(2));
     m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
     // Autochooser must be setup after the named commands
@@ -98,8 +102,8 @@ public class RobotContainer {
         () -> -joystick1.getRawAxis(5),
         () -> joystick1.getRawAxis(4)
       );
-      SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip));
-      SmartDashboard.putData("Basic Score", new BasicScore(m_manip));
+      SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip, m_Lights));
+      SmartDashboard.putData("Basic Score", new BasicScore(m_manip,m_Lights));
       SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
       SmartDashboard.putData("Auto Chooser", autoChooser);
       SmartDashboard.putData("Arm up", m_algae.up());
@@ -110,7 +114,7 @@ public class RobotContainer {
 
       // Configure the trigger bindings
     configureBindings();
-    //xboxController.b().onTrue(new ConditionalCommand(new IntakeCommand(m_manip), new BasicScore(m_manip), m_manip.coralSensorsAreNotDetected()));
+    //xboxController.b().onTrue(new ConditionalCommand(new IntakeCommand(m_manip), new BasicScore(m_manip,m_Lights), m_manip.coralSensorsAreNotDetected()));
   }
 
   /**
@@ -141,26 +145,26 @@ public class RobotContainer {
       */
 
    
-    joystick1.leftTrigger().onTrue(new IntakeCommand(m_manip));
-    joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
+    joystick1.leftTrigger().onTrue(new IntakeCommand(m_manip, m_Lights));
+    joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip,m_Lights));
 
     //joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
-    joystick2.leftTrigger().onTrue(new IntakeCommand(m_manip));
+    joystick2.leftTrigger().onTrue(new IntakeCommand(m_manip, m_Lights));
 
-    joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip));
+    joystick2.rightTrigger().toggleOnTrue(new BasicScore(m_manip,m_Lights));
 
     joystick2.a().onTrue(m_elevator.Trough());
     joystick2.y().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
     joystick2.b().onTrue(m_elevator.LVL3());
-    joystick2.rightBumper().onTrue(new BasicScore(m_manip));
-
+    joystick2.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
+ 
    
     joystick1.a().onTrue(m_algae.down());
     joystick1.x().onTrue(m_algae.start());
     //joystick1.y().onTrue(m_elevator.LVL2());
     //joystick1.b().onTrue(m_elevator.LVL3());
-    joystick1.rightBumper().onTrue(new BasicScore(m_manip));
+    joystick1.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
 
     //joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
     //joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
