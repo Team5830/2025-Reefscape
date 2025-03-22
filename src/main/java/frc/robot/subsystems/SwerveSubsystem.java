@@ -119,7 +119,7 @@ public class SwerveSubsystem extends SubsystemBase
       swerveDrive = new SwerveParser(directory).createSwerveDrive(Constants.DriveTrain.maxSpeed,
       new Pose2d(new Translation2d(Meter.of(7.645),
       Meter.of(7.158)),
-      Rotation2d.fromDegrees(-177.6)));
+      Rotation2d.fromDegrees(0)));
       // Alternative method if you don't want to supply the conversion factor via JSON files.
       // swerveDrive = new SwerveParser(directory).createSwerveDrive(maximumSpeed, angleConversionFactor, driveConversionFactor);
     } catch (Exception e)
@@ -180,7 +180,7 @@ public class SwerveSubsystem extends SubsystemBase
     // When vision is enabled we must manually update odometry in SwerveDrive  
     if (visionDriveTest && !RobotBase.isSimulation())
     {
-      vision.updatePoseEstimation(swerveDrive);
+      //vision.updatePoseEstimation(swerveDrive);
     }
     ElevatorUp = SmartDashboard.getBoolean("ElevatorUp", false);
     //testGetTag();
@@ -364,12 +364,30 @@ public class SwerveSubsystem extends SubsystemBase
     
     
   public Command driveToTagLeft(){
-    Command drivecommand = new WaitCommand(0.0);
-    Pose2d targetPose = GetTargetTag();
-    Twist2d tagOffset = new Twist2d(.1,-0.165,180);
-    Pose2d shiftedPose = targetPose.exp(tagOffset);
-
-    return driveToPose(shiftedPose);
+    Pose2d currentPose = swerveDrive.getPose();
+    Twist2d robotOffset = new Twist2d(0.0,-0.165,0);
+    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if(result.hasTargets()){
+      var target = result.getBestTarget();
+      robotOffset = new Twist2d(target.getBestCameraToTarget().getX() -0.1,
+                                target.getBestCameraToTarget().getY() -0.165,
+                                target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.k180deg).getRadians());
+      System.out.println("X:"+robotOffset.dx+"Y:"+robotOffset.dy+"rot:"+robotOffset.dtheta*(180/Math.PI));
+    }
+    return driveToPose(currentPose.exp(robotOffset));
+  }
+  public Command driveToTagRight(){
+    Pose2d currentPose = swerveDrive.getPose();
+    Twist2d robotOffset = new Twist2d(0.0,0.165,0);
+    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if(result.hasTargets()){
+      var target = result.getBestTarget();
+      robotOffset = new Twist2d(target.getBestCameraToTarget().getX() -0.1,
+                                target.getBestCameraToTarget().getY() +0.165,
+                                target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.k180deg).getRadians());
+      System.out.println("X:"+robotOffset.dx+"Y:"+robotOffset.dy+"rot:"+robotOffset.dtheta*(180/Math.PI));
+    }
+    return driveToPose(currentPose.exp(robotOffset));
   }
 
   /**
@@ -532,15 +550,15 @@ public class SwerveSubsystem extends SubsystemBase
       swerveDrive.drive(SwerveMath.scaleTranslation(new Translation2d(
                             translationX.getAsDouble() * swerveDrive.getMaximumChassisVelocity(),
                             translationY.getAsDouble() * swerveDrive.getMaximumChassisVelocity()), 0.8),
-                        Math.pow(angularRotationX.getAsDouble(), 3) * swerveDrive.getMaximumChassisAngularVelocity(),
+                        angularRotationX.getAsDouble() * swerveDrive.getMaximumChassisAngularVelocity(),
                         false,
                         false);
         }
       else {
         swerveDrive.drive(SwerveMath.scaleTranslation(new Translation2d(
-                            translationX.getAsDouble() * swerveDrive.getMaximumChassisVelocity()/2,
-                            translationY.getAsDouble() * swerveDrive.getMaximumChassisVelocity()/2), 0.8),
-                        Math.pow(angularRotationX.getAsDouble(), 3) * swerveDrive.getMaximumChassisAngularVelocity(),
+                            translationX.getAsDouble() * swerveDrive.getMaximumChassisVelocity()/4,
+                            translationY.getAsDouble() * swerveDrive.getMaximumChassisVelocity()/4), 0.8),
+                        angularRotationX.getAsDouble() * swerveDrive.getMaximumChassisAngularVelocity()/4,
                         false,
                         false);
       }

@@ -16,7 +16,8 @@ public final class BasicScore extends SequentialCommandGroup {
       new WaitCommand(1),
       //new WaitUntilCommand(manip::coralSensor2IsNotDetected),
       manip.NoRunRun(),
-      m_Lights.off()
+      m_Lights.blue
+      ()
       // Run end commands at this point
     );
 

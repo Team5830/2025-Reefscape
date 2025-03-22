@@ -20,6 +20,7 @@ public class Lights extends SubsystemBase {
     AddressableLEDBuffer m_ledBuffer = new AddressableLEDBuffer(150);
     Distance LED_SPACING = Meters.of(16.0*12*0.0254 / 150);
     int brightness = 20;
+    public boolean lightsoff;
     // The below pattern should be periodically applied
     // To create a new pattern commands should just change the pattern
     LEDPattern ledPattern = LEDPattern.solid(Color.kBlue);//LEDPattern.kOff;
@@ -35,9 +36,9 @@ public class Lights extends SubsystemBase {
         return runOnce(
             () -> {
             // Create an LED pattern that sets the entire strip to solid red
-            ledPattern = LEDPattern.solid(Color.kGreen);  //Red and Green switched 
+            ledPattern = LEDPattern.gradient(LEDPattern.GradientType.kDiscontinuous, Color.kGreen, Color.kBlack);  //Red and Green switched 
             ledPattern.atBrightness(Percent.of(brightness));
-            scroll = false;
+            scroll = true;
             System.out.println("Red light command");
             });
         }
@@ -67,9 +68,9 @@ public class Lights extends SubsystemBase {
         return runOnce(
             () -> {
             // Create an LED pattern that sets the entire strip to solid green
-            ledPattern = LEDPattern.solid(Color.kRed);
+            ledPattern = LEDPattern.gradient(LEDPattern.GradientType.kDiscontinuous, Color.kRed, Color.kBlack);
             ledPattern.atBrightness(Percent.of(brightness));
-            scroll = false;
+            scroll = true;
             System.out.println("Green light command");
             });
         }
@@ -77,7 +78,7 @@ public class Lights extends SubsystemBase {
         return runOnce(
             () -> {
             // Create an LED pattern that sets the entire strip to solid green
-            ledPattern = LEDPattern.solid(Color.kLimeGreen);
+            ledPattern = LEDPattern.solid(Color.kDarkCyan);
             ledPattern.atBrightness(Percent.of(brightness));
             scroll = false;
             System.out.println("Pink light command");
@@ -99,7 +100,7 @@ public class Lights extends SubsystemBase {
             () -> {
                 // Create an LED pattern that displays a red-to-blue gradient.
                 // The LED strip will be red at one end and blue at the other.
-                ledPattern = LEDPattern.gradient(LEDPattern.GradientType.kDiscontinuous, Color.kRed, Color.kBlue);
+                ledPattern = LEDPattern.gradient(LEDPattern.GradientType.kDiscontinuous, Color.kCyan, Color.kBlack);
                 ledPattern.atBrightness(Percent.of(brightness));
                 System.out.println("Gradient");
                 scroll = true;
@@ -123,7 +124,7 @@ public class Lights extends SubsystemBase {
         //LEDPattern m_rainbow = LEDPattern.rainbow(255, 10);
         // Scroll pattern 
         if (scroll){
-            ledPattern = ledPattern.scrollAtAbsoluteSpeed(MetersPerSecond.of(0.005), LED_SPACING);
+            ledPattern = ledPattern.scrollAtAbsoluteSpeed(MetersPerSecond.of(0.003), LED_SPACING);
         }
         ledPattern.applyTo(m_ledBuffer);
         // Set the LEDs

@@ -15,13 +15,13 @@ public final class IntakeCommand extends SequentialCommandGroup {
 
   public IntakeCommand( Manipulator m_manip, Lights m_Lights) {
     super(
-        m_Lights.pink(),
+        m_Lights.gradient(),
         new InstantCommand(() -> m_manip.setIntake()),
         new WaitUntilCommand(m_manip::coralSensor1IsDetected),
         //new WaitUntilCommand(m_manip::coralSensor2IsDetected),
         new WaitUntilCommand(() -> !m_manip.coralSensor1IsDetected()),
         m_manip.NoRunRun(),
-        m_Lights.off()
+        m_Lights.blue()
 
         
     

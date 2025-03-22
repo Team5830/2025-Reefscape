@@ -49,11 +49,12 @@ public Algae (){
           DriverStation.reportError("Failed to configure algae motor " + configret, true);
         }
           algentroller = algotor.getClosedLoopController();
-          encogae.setPosition(0);
+         
     }catch (RuntimeException ex) {DriverStation.reportError("Error instantiating algae: " + ex.getMessage(), true);}
-}
+encogae.setPosition(0);
+move(0);} 
 public void move(double angle) {
-    // var feedforward = m_feedforward.calculate(Rotation2d.fromDegrees(degrees+90).getRadians(), 0);
+      // var feedforward = m_feedforward.calculate(Rotation2d.fromDegrees(degrees+90).getRadians(), 0);
     //RightmotorController.setFF(feedforward);
     algentroller.setReference(angle, ControlType.kPosition);
     DriverStation.reportWarning(String.format("Algae Angle %f", encogae.getPosition()), false);

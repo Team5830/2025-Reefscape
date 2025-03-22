@@ -65,7 +65,15 @@ public class RobotContainer {
   public RobotContainer() {
     NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip, m_Lights));
     NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip,m_Lights));
-    NamedCommands.registerCommand("TroughScore", Commands.repeatingSequence(new TroughScore(m_manip)).withTimeout(2));
+    NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip,m_Lights));
+    NamedCommands.registerCommand("NoRunRun", m_manip.NoRunRun());
+    NamedCommands.registerCommand("Lv1", m_elevator.LVL1());
+    NamedCommands.registerCommand("Lv2", m_elevator.LVL2());
+    NamedCommands.registerCommand("Lv3", m_elevator.LVL3());
+    NamedCommands.registerCommand("Trough", m_elevator.Trough());
+    NamedCommands.registerCommand("AlgaeDown", new SequentialCommandGroup(m_algae.down(),m_Lights.green()));
+    NamedCommands.registerCommand("AlgaeUp", new SequentialCommandGroup(m_algae.start(),m_Lights.blue())); 
+
     m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
     // Autochooser must be setup after the named commands
     autoChooser = AutoBuilder.buildAutoChooser("backup");
@@ -104,7 +112,7 @@ public class RobotContainer {
       );
       SmartDashboard.putData("Run Intake", new IntakeCommand(m_manip, m_Lights));
       SmartDashboard.putData("Basic Score", new BasicScore(m_manip,m_Lights));
-      SmartDashboard.putData("Trough Score", new TroughScore(m_manip));
+      SmartDashboard.putData("Trough Score", new TroughScore(m_manip,m_Lights));
       SmartDashboard.putData("Auto Chooser", autoChooser);
       SmartDashboard.putData("Arm up", m_algae.up());
       SmartDashboard.putData("Arm down", m_algae.down());
@@ -156,12 +164,14 @@ public class RobotContainer {
     joystick2.a().onTrue(m_elevator.Trough());
     joystick2.x().onTrue(m_elevator.LVL1());
     joystick2.y().onTrue(m_elevator.LVL2());
+    //joystick2.x().onTrue(m_swerveDrive.driveToTagLeft());
+    //joystick2.b().onTrue(m_swerveDrive.driveToTagRight());
     joystick2.b().onTrue(m_elevator.LVL3());
     joystick2.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
  
    
-    joystick1.a().onTrue(m_algae.down());
-    joystick1.x().onTrue(m_algae.start());
+    joystick1.a().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.down()));
+    joystick1.x().onTrue(new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
     //joystick1.y().onTrue(m_elevator.LVL2());
     //joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
@@ -169,11 +179,13 @@ public class RobotContainer {
     //joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
     //joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
 
-    joystick1.leftBumper().onTrue(new TroughScore(m_manip));
+    joystick1.leftBumper().onTrue(new TroughScore(m_manip,m_Lights));
 
   
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
+    SmartDashboard.putData("LineupLeft", m_swerveDrive.driveToTagLeft());
+    SmartDashboard.putData("LineupRight", m_swerveDrive.driveToTagRight());
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
     //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
     //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
