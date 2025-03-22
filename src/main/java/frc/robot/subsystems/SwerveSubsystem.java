@@ -308,13 +308,50 @@ public class SwerveSubsystem extends SubsystemBase
     return new PathPlannerAuto(pathName);
   }
 
+  public Command DriveToTagLeft(){
+    Pose2d currentPose = swerveDrive.getPose();
+    Twist2d robotOffset = new Twist2d(0.0,-0.165,0);//Shift to the Left if no tag 
+    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if (result.hasTargets()){
+      var target = result.getBestTarget(); //Target Position in robot field minus offset to face front of tag
+      robotOffset = new Twist2d(target.getBestCameraToTarget().getX()   -0.1,
+                                target.getBestCameraToTarget().getY()  -0.165,
+                                target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.k180deg).getRadians());
+      System.out.println("X: "+robotOffset.dx + " Y: "+robotOffset.dy+" rot: "+robotOffset.dtheta*(180/Math.PI));
+    }
+    return driveToPose(currentPose.exp(robotOffset));
+  }
+
+  public Command DriveToTagRight(){
+    Pose2d currentPose = swerveDrive.getPose();
+    Twist2d robotOffset = new Twist2d(0.0,0.165,0);//Shift to the Rightt if no tag 
+    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if (result.hasTargets()){
+      var target = result.getBestTarget(); //Target Position in robot field minus offset to face front of tag
+      robotOffset = new Twist2d(target.getBestCameraToTarget().getX()   -0.1,
+                                target.getBestCameraToTarget().getY()  +0.165,
+                                target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.k180deg).getRadians());
+      System.out.println("X: "+robotOffset.dx + " Y: "+robotOffset.dy+" rot: "+robotOffset.dtheta*(180/Math.PI));
+    }
+    return driveToPose(currentPose.exp(robotOffset));
+  }
+
   public Command testDriveToTag(){
-    //Drive 0.5 meter forward, turn 45 degress
-    //Start at current position
-    
-    Translation2d translation = new Translation2d(swerveDrive.getPose().getX()+0.5,swerveDrive.getPose().getY()+0);
-    Rotation2d rotation = Rotation2d.fromDegrees(45.0);
-    return driveToPose(new Pose2d(translation,rotation));
+    Pose2d currentPose = swerveDrive.getPose();
+    Twist2d robotOffset = new Twist2d(0.0,0.0,0);
+    Optional<Pose3d> tagPose = Cameras.FRONT_CAM.poseEstimator.getFieldTags().getTagPose(20);
+    //PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
+    if (tagPose.isPresent()){
+      //var target = result.getBestTarget(); //Target Position in robot field minus offset to face front of tag
+      var target = currentPose.minus(tagPose.get().toPose2d());
+      System.out.println("X: "+target.getX()+ " Y: "+target.getY()+" rot: "+target.getRotation().getDegrees());
+      robotOffset = new Twist2d(target.getX()   -0.1,
+                                target.getY()  -0.165,
+                                target.getRotation().minus(Rotation2d.k180deg).getRadians());
+
+      currentPose = currentPose.exp(robotOffset);
+    }
+    return driveToPose(currentPose);
   }
 
   public Pose2d GetTargetTag(){
@@ -344,7 +381,7 @@ public class SwerveSubsystem extends SubsystemBase
       Rotation2d rotation = tempPose.getRotation();
       targetPose = new Pose2d(translation,rotation.plus(Rotation2d.fromDegrees(180))); //Rotate 180 degress to face tag
     }
-    return driveToTag(targetPose);
+    return driveToPose(targetPose);
   }
 
 
@@ -362,7 +399,7 @@ public class SwerveSubsystem extends SubsystemBase
       Rotation2d rotation = shiftedPose.getRotation();
       targetpose = new Pose2d(translation,rotation.plus(Rotation2d.fromDegrees(180)));
     }
-    return driveToTag(targetpose);
+    return driveToPose(targetpose);
   }
 
   public Command testDriveToTagRight(){
@@ -378,11 +415,11 @@ public class SwerveSubsystem extends SubsystemBase
       Rotation2d rotation = shiftedPose.getRotation();
       targetpose = new Pose2d(translation,rotation.plus(Rotation2d.fromDegrees(180)));
     }
-    return driveToTag(targetpose);
+    return driveToPose(targetpose);
   }
 
   public Command driveToTag(Pose2d tagPose){
-    //Command drivecommand = new WaitCommand(0.0); //Return valid command if no tag visible
+    Command drivecommand = new WaitCommand(0.0); //Return valid command if no tag visible
     //Pose2d tagPose = GetTargetTag();
     Translation2d translation = new Translation2d(tagPose.getX(),tagPose.getY());
     //Rotation2d rotation = Rotation2d.fromDegrees);
@@ -443,7 +480,7 @@ public class SwerveSubsystem extends SubsystemBase
   {
 // Create the constraints to use while pathfinding
     PathConstraints constraints = new PathConstraints(
-        swerveDrive.getMaximumChassisVelocity(), 1.0,
+        swerveDrive.getMaximumChassisVelocity(), 3.0,
         swerveDrive.getMaximumChassisAngularVelocity(), Units.degreesToRadians(720));
 
 // Since AutoBuilder is configured, we can use it to build pathfinding commands
@@ -453,6 +490,7 @@ public class SwerveSubsystem extends SubsystemBase
         edu.wpi.first.units.Units.MetersPerSecond.of(0) // Goal end velocity in meters/sec
                                      );
   }
+  
 
   /**
    * Drive with {@link SwerveSetpointGenerator} from 254, implemented by PathPlanner.
