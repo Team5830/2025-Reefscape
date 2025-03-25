@@ -13,9 +13,8 @@ public final class TroughScore extends SequentialCommandGroup {
       //manipul.Shoot(),
       ///new WaitCommand(0.5),
       m_Lights.red(),
-      manipul.Trough(),
-      new WaitUntilCommand(()->!manipul.coralSensor2IsDetected()),
-      new WaitCommand(.5),
+      manipul.Trough().repeatedly().withTimeout(2),
+      //new WaitUntilCommand(()->!manipul.coralSensor2IsDetected()),
       manipul.NoRunRun(),
       m_Lights.blue()
       // Run end commands at this point

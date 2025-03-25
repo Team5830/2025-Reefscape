@@ -172,6 +172,7 @@ public class RobotContainer {
    
     joystick1.a().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.down()));
     joystick1.x().onTrue(new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
+    joystick1.b().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.up()));
     //joystick1.y().onTrue(m_elevator.LVL2());
     //joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));

@@ -117,7 +117,8 @@ public class SwerveSubsystem extends SubsystemBase
     try
     {
       swerveDrive = new SwerveParser(directory).createSwerveDrive(Constants.DriveTrain.maxSpeed,
-      new Pose2d(new Translation2d(Meter.of(7.645),
+      new Pose2d(new Translation2d(Meter.of(
+        7.645),
       Meter.of(7.158)),
       Rotation2d.fromDegrees(0)));
       // Alternative method if you don't want to supply the conversion factor via JSON files.

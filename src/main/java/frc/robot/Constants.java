@@ -68,7 +68,7 @@ public final class Constants {
       public static final double ForwardLimit = 130;
       public static final double ReverseLimit = 0;
       public static final double down = 130;
-      public static final double up = 35;
+      public static final double up = 38;
       public static final double start = 0;
     }
 
