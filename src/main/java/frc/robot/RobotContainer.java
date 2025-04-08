@@ -9,9 +9,12 @@ import frc.robot.Constants.OperatorConstants;
 import swervelib.SwerveDrive;
 
 import java.io.File;
+import java.util.function.Consumer;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
+import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -77,7 +80,14 @@ public class RobotContainer {
     m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
     // Autochooser must be setup after the named commands
     autoChooser = AutoBuilder.buildAutoChooser("backup");
-    
+    autoChooser.onChange((selectedOption) -> {
+      // This code will be executed whenever the selected option changes
+      PathPlannerAuto AutoPath = new PathPlannerAuto(selectedOption);
+      m_swerveDrive.resetOdometry(AutoPath.getStartingPose());
+      System.out.println("Selected option: " + selectedOption);
+
+      // Perform actions based on the selected option
+    });
     //m_exampleSubsystem = new ExampleSubsystem();
     // Another option that allows you to specify the default auto by its name
     try {
@@ -101,8 +111,7 @@ public class RobotContainer {
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> joystick1.getRawAxis(5),
-        () -> joystick1.getRawAxis(4));
+        () -> MathUtil.applyDeadband(joystick1.getRawAxis(5), .01));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
         () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
@@ -117,8 +126,9 @@ public class RobotContainer {
       SmartDashboard.putData("Arm up", m_algae.up());
       SmartDashboard.putData("Arm down", m_algae.down());
       SmartDashboard.putData("Arm start", m_algae.start());
+      SmartDashboard.putData("Drive To Tag", new DriveToTag(m_swerveDrive));
     m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngleSim);
+      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngle);
 
       // Configure the trigger bindings
     configureBindings();
@@ -185,8 +195,6 @@ public class RobotContainer {
   
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
-    SmartDashboard.putData("LineupLeft", m_swerveDrive.driveToTagLeft());
-    SmartDashboard.putData("LineupRight", m_swerveDrive.driveToTagRight());
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
     //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
     //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
@@ -205,8 +213,12 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    
-    return autoChooser.getSelected();
+
+    Command selected = autoChooser.getSelected();
+    //String autoName = autoChooser.getSelected().getName();
+    //PathPlannerAuto AutoPath = new PathPlannerAuto(autoName);
+   // m_swerveDrive.resetOdometry(AutoPath.getStartingPose());
+    return selected;
     
   }
 }

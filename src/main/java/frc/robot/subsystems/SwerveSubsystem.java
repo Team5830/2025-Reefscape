@@ -22,6 +22,7 @@ import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
@@ -118,9 +119,9 @@ public class SwerveSubsystem extends SubsystemBase
     {
       swerveDrive = new SwerveParser(directory).createSwerveDrive(Constants.DriveTrain.maxSpeed,
       new Pose2d(new Translation2d(Meter.of(
-        7.645),
-      Meter.of(7.158)),
-      Rotation2d.fromDegrees(0)));
+        7.0),
+      Meter.of(7.0)),
+      Rotation2d.fromDegrees(180)));
       // Alternative method if you don't want to supply the conversion factor via JSON files.
       // swerveDrive = new SwerveParser(directory).createSwerveDrive(maximumSpeed, angleConversionFactor, driveConversionFactor);
     } catch (Exception e)
@@ -151,20 +152,6 @@ public class SwerveSubsystem extends SubsystemBase
     }
   }
 
-  /**
-   * Construct the swerve drive.
-   *
-   * @param driveCfg      SwerveDriveConfiguration for the swerve.
-   * @param controllerCfg Swerve Controller.
-   */
-  public SwerveSubsystem(SwerveDriveConfiguration driveCfg, SwerveControllerConfiguration controllerCfg)
-  {
-    swerveDrive = new SwerveDrive(driveCfg,
-                                  controllerCfg,
-                                  Constants.DriveTrain.maxSpeed,
-                                  new Pose2d(new Translation2d(Meter.of(10.031), Meter.of(1.098)),
-                                             Rotation2d.fromDegrees(1.316)));
-  }
 
   /**
    * Setup the photon vision class.
@@ -204,7 +191,7 @@ public class SwerveSubsystem extends SubsystemBase
     {
       config = RobotConfig.fromGUISettings();
 
-      final boolean enableFeedforward = true;
+      final boolean enableFeedforward = false;
       // Configure AutoBuilder last
       AutoBuilder.configure(
           this::getPose,
@@ -264,52 +251,6 @@ public class SwerveSubsystem extends SubsystemBase
   }
 
   /**
-   * Get the distance to the speaker.
-   *
-   * @return Distance to speaker in meters.
-   */
-  public double getDistanceToSpeaker()
-  {
-    int allianceAprilTag = DriverStation.getAlliance().get() == Alliance.Blue ? 7 : 4;
-    // Taken from PhotonUtils.getDistanceToPose
-    Pose3d speakerAprilTagPose = aprilTagFieldLayout.getTagPose(allianceAprilTag).get();
-    return getPose().getTranslation().getDistance(speakerAprilTagPose.toPose2d().getTranslation());
-  }
-
-  /**
-   * Get the yaw to aim at the speaker.
-   *
-   * @return {@link Rotation2d} of which you need to achieve.
-   */
-  public Rotation2d getSpeakerYaw()
-  {
-    int allianceAprilTag = DriverStation.getAlliance().get() == Alliance.Blue ? 7 : 4;
-    // Taken from PhotonUtils.getYawToPose()
-    Pose3d        speakerAprilTagPose = aprilTagFieldLayout.getTagPose(allianceAprilTag).get();
-    Translation2d relativeTrl         = speakerAprilTagPose.toPose2d().relativeTo(getPose()).getTranslation();
-    return new Rotation2d(relativeTrl.getX(), relativeTrl.getY()).plus(swerveDrive.getOdometryHeading());
-  }
-
-  /**
-   * Aim the robot at the speaker.
-   *
-   * @param tolerance Tolerance in degrees.
-   * @return Command to turn the robot to the speaker.
-   */
-  public Command aimAtSpeaker(double tolerance)
-  {
-    SwerveController controller = swerveDrive.getSwerveController();
-    return run(
-        () -> {
-          ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(0, 0,
-                                                   controller.headingCalculate(getHeading().getRadians(),
-                                                                               getSpeakerYaw().getRadians()),
-                                                                       getHeading());
-          drive(speeds);
-        }).until(() -> Math.abs(getSpeakerYaw().minus(getHeading()).getDegrees()) < tolerance);
-  }
-
-  /**
    * Aim the robot at the target returned by PhotonVision.
    *
    * @return A {@link Command} which will run the alignment.
@@ -364,32 +305,14 @@ public class SwerveSubsystem extends SubsystemBase
     }
     
     
-  public Command driveToTagLeft(){
-    Pose2d currentPose = swerveDrive.getPose();
-    Twist2d robotOffset = new Twist2d(0.0,-0.165,0);
+  public PhotonPipelineResult GetTagResults(){
     PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
     if(result.hasTargets()){
-      var target = result.getBestTarget();
-      robotOffset = new Twist2d(target.getBestCameraToTarget().getX() -0.1,
-                                target.getBestCameraToTarget().getY() -0.165,
-                                target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.k180deg).getRadians());
-      System.out.println("X:"+robotOffset.dx+"Y:"+robotOffset.dy+"rot:"+robotOffset.dtheta*(180/Math.PI));
+      return result;
     }
-    return driveToPose(currentPose.exp(robotOffset));
+    return new PhotonPipelineResult();
   }
-  public Command driveToTagRight(){
-    Pose2d currentPose = swerveDrive.getPose();
-    Twist2d robotOffset = new Twist2d(0.0,0.165,0);
-    PhotonPipelineResult result = Cameras.FRONT_CAM.camera.getLatestResult();
-    if(result.hasTargets()){
-      var target = result.getBestTarget();
-      robotOffset = new Twist2d(target.getBestCameraToTarget().getX() -0.1,
-                                target.getBestCameraToTarget().getY() +0.165,
-                                target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.k180deg).getRadians());
-      System.out.println("X:"+robotOffset.dx+"Y:"+robotOffset.dy+"rot:"+robotOffset.dtheta*(180/Math.PI));
-    }
-    return driveToPose(currentPose.exp(robotOffset));
-  }
+  
 
   /**
    * Use PathPlanner Path finding to go to a point on the field.
@@ -411,7 +334,13 @@ public class SwerveSubsystem extends SubsystemBase
         edu.wpi.first.units.Units.MetersPerSecond.of(0) // Goal end velocity in meters/sec
                                      );
   }
-
+  public Pose2d CoordinateConversion (Pose2d pointInRobotCoords){
+    Pose2d robotPose = getPose();
+    return robotPose.transformBy(new Transform2d(pointInRobotCoords.getTranslation(),pointInRobotCoords.getRotation()));
+  }
+  public Command driveToPoseRobotRelative(Pose2d robotrelativepose){
+    return driveToPose(CoordinateConversion(robotrelativepose));
+  }
   /**
    * Drive with {@link SwerveSetpointGenerator} from 254, implemented by PathPlanner.
    *
