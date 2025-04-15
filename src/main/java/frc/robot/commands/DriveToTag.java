@@ -24,7 +24,7 @@ public final class DriveToTag extends Command {
         result = swerve.GetTagResults();
         if(result.hasTargets()){
             target = result.getBestTarget();
-            robotOffset =  new Pose2d(target.getBestCameraToTarget().getX(),target.getBestCameraToTarget().getY(),target.getBestCameraToTarget().getRotation().toRotation2d());
+            robotOffset =  new Pose2d(target.getBestCameraToTarget().getX()-.5,target.getBestCameraToTarget().getY(),target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(180)));
         }
         System.out.println("X"+robotOffset.getX()+"Y"+robotOffset.getY()+"rot"+robotOffset.getRotation().getDegrees());
         toExecute = swerve.driveToPoseRobotRelative(robotOffset);
@@ -41,6 +41,11 @@ public final class DriveToTag extends Command {
     }
     @Override
     public boolean isFinished(){
+        var cpose = swerve.getPose();
+        //if ((cpose.getX()-robotOffset.getX()<0.5) && (cpose.getY()-robotOffset.getY()<0.5)){
+          //  return true;
+        //}
+        //return false;
         return toExecute.isFinished();
     }
 }

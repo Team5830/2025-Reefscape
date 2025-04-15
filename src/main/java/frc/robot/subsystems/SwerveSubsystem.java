@@ -119,9 +119,9 @@ public class SwerveSubsystem extends SubsystemBase
     {
       swerveDrive = new SwerveParser(directory).createSwerveDrive(Constants.DriveTrain.maxSpeed,
       new Pose2d(new Translation2d(Meter.of(
-        7.0),
-      Meter.of(7.0)),
-      Rotation2d.fromDegrees(180)));
+        5.6),
+      Meter.of(5.9)),
+      Rotation2d.fromDegrees(-125.6)));
       // Alternative method if you don't want to supply the conversion factor via JSON files.
       // swerveDrive = new SwerveParser(directory).createSwerveDrive(maximumSpeed, angleConversionFactor, driveConversionFactor);
     } catch (Exception e)
@@ -168,7 +168,7 @@ public class SwerveSubsystem extends SubsystemBase
     // When vision is enabled we must manually update odometry in SwerveDrive  
     if (visionDriveTest && !RobotBase.isSimulation())
     {
-      //vision.updatePoseEstimation(swerveDrive);
+      vision.updatePoseEstimation(swerveDrive);
     }
     ElevatorUp = SmartDashboard.getBoolean("ElevatorUp", false);
     //testGetTag();

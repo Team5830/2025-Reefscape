@@ -17,6 +17,8 @@ import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -83,7 +85,8 @@ public class RobotContainer {
     autoChooser.onChange((selectedOption) -> {
       // This code will be executed whenever the selected option changes
       PathPlannerAuto AutoPath = new PathPlannerAuto(selectedOption);
-      m_swerveDrive.resetOdometry(AutoPath.getStartingPose());
+      //m_swerveDrive.resetOdometry(AutoPath.getStartingPose());
+      m_swerveDrive.resetOdometry(new Pose2d(5.6,5.9,Rotation2d.fromDegrees(-125.6)));
       System.out.println("Selected option: " + selectedOption);
 
       // Perform actions based on the selected option
@@ -104,14 +107,14 @@ public class RobotContainer {
         
 
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
-      () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-      () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-      () -> joystick1.getRawAxis(4));
+      () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+      () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+      () -> -joystick1.getRawAxis(4));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(5), .01));
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(5), .01));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
         () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
