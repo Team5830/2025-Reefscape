@@ -9,12 +9,6 @@
           "data": {
             "pathName": "LeftTrough"
           }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "TroughScore"
-          }
         }
       ]
     }

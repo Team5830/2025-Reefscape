@@ -18,15 +18,18 @@
   "driveMotorType": "vortex",
   "driveCurrentLimit": 40.0,
   "wheelCOF": 1.19,
-  "flModuleX": 0.445,
-  "flModuleY": 0.445,
-  "frModuleX": 0.445,
-  "frModuleY": -0.4445,
-  "blModuleX": -0.4445,
-  "blModuleY": 0.4445,
-  "brModuleX": -0.4445,
-  "brModuleY": -0.445,
+  "flModuleX": 0.32,
+  "flModuleY": 0.32,
+  "frModuleX": 0.32,
+  "frModuleY": -0.32,
+  "blModuleX": -0.32,
+  "blModuleY": 0.32,
+  "brModuleX": -0.32,
+  "brModuleY": -0.32,
   "bumperOffsetX": 0.0,
   "bumperOffsetY": 0.0,
-  "robotFeatures": []
+  "robotFeatures": [
+    "{\"name\":\"Line\",\"type\":\"line\",\"data\":{\"start\":{\"x\":0.0,\"y\":0.0},\"end\":{\"x\":0.2,\"y\":0.0},\"strokeWidth\":0.02}}",
+    "{\"name\":\"Circle\",\"type\":\"circle\",\"data\":{\"center\":{\"x\":0.0,\"y\":0.0},\"radius\":0.1,\"strokeWidth\":0.02,\"filled\":false}}"
+  ]
 }

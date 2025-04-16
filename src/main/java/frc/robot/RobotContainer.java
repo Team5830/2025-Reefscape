@@ -101,8 +101,7 @@ public class RobotContainer {
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
         () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> joystick1.getRawAxis(5),
-        () -> joystick1.getRawAxis(4));
+        () -> MathUtil.applyDeadband(joystick1.getRawAxis(5), 0.01));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
         () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
@@ -118,7 +117,7 @@ public class RobotContainer {
       SmartDashboard.putData("Arm down", m_algae.down());
       SmartDashboard.putData("Arm start", m_algae.start());
     m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngleSim);
+      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngle);
 
       // Configure the trigger bindings
     configureBindings();
@@ -185,8 +184,8 @@ public class RobotContainer {
   
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
-    SmartDashboard.putData("LineupLeft", m_swerveDrive.driveToTagLeft());
-    SmartDashboard.putData("LineupRight", m_swerveDrive.driveToTagRight());
+    SmartDashboard.putData("LineupLeft", new TagLeft(m_swerveDrive));
+    SmartDashboard.putData("LineupRight", new TagRight(m_swerveDrive));
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
     //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
     //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
