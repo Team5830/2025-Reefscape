@@ -6,14 +6,14 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 
-public final class DriveToTag extends Command {
+public final class DriveToTagRight extends Command {
     SwerveSubsystem swerve;
     Command toExecute;
     Pose2d currentPose;
     PhotonTrackedTarget target;
     PhotonPipelineResult result;
     Pose2d robotOffset;
-    public DriveToTag(SwerveSubsystem swerve){
+    public DriveToTagRight(SwerveSubsystem swerve){
         addRequirements(swerve);
         this.swerve=swerve;
     }
@@ -24,7 +24,7 @@ public final class DriveToTag extends Command {
         result = swerve.GetTagResults();
         if(result.hasTargets()){
             target = result.getBestTarget();
-            robotOffset =  new Pose2d(target.getBestCameraToTarget().getX()-.5,target.getBestCameraToTarget().getY(),target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(180)));
+            robotOffset =  new Pose2d(target.getBestCameraToTarget().getX()-.18,target.getBestCameraToTarget().getY()-.055,target.getBestCameraToTarget().getRotation().toRotation2d().minus(Rotation2d.fromDegrees(180)));
         }
         System.out.println("X"+robotOffset.getX()+"Y"+robotOffset.getY()+"rot"+robotOffset.getRotation().getDegrees());
         toExecute = swerve.driveToPoseRobotRelative(robotOffset);
@@ -37,7 +37,7 @@ public final class DriveToTag extends Command {
     }
     @Override
     public void end(boolean interrupted){
-        
+
         toExecute.cancel();
     }
     @Override
