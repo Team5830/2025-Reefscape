@@ -70,18 +70,18 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
-    //NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip, m_Lights));
+    NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip, m_Lights));
     NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip,m_Lights));
-    //NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip,m_Lights));
-    //NamedCommands.registerCommand("NoRunRun", m_manip.NoRunRun());
-    //NamedCommands.registerCommand("Lv1", m_elevator.LVL1());
+    NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip,m_Lights));
+    NamedCommands.registerCommand("NoRunRun", m_manip.NoRunRun());
+    NamedCommands.registerCommand("Lv1", m_elevator.LVL1());
     NamedCommands.registerCommand("Lv2", m_elevator.LVL2());
-    //NamedCommands.registerCommand("Lv3", m_elevator.LVL3());
-    //NamedCommands.registerCommand("Trough", m_elevator.Trough());
-    //NamedCommands.registerCommand("AlgaeDown", new SequentialCommandGroup(m_algae.down(),m_Lights.green()));
-    //NamedCommands.registerCommand("AlgaeUp", new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
-    NamedCommands.registerCommand("DriveToTagRight", new DriveToTagRight(m_swerveDrive)); 
-    NamedCommands.registerCommand("DriveToTagLeft", new DriveToTagLeft(m_swerveDrive));
+    NamedCommands.registerCommand("Lv3", m_elevator.LVL3());
+    NamedCommands.registerCommand("Trough", m_elevator.Trough());
+    NamedCommands.registerCommand("AlgaeDown", new SequentialCommandGroup(m_algae.down(),m_Lights.green()));
+    NamedCommands.registerCommand("AlgaeUp", new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
+    //NamedCommands.registerCommand("DriveToTagRight", new DriveToTagRight(m_swerveDrive)); 
+    //NamedCommands.registerCommand("DriveToTagLeft", new DriveToTagLeft(m_swerveDrive));
     
     
     // Autochooser must be setup after the named commands
@@ -133,8 +133,8 @@ public class RobotContainer {
       SmartDashboard.putData("Arm up", m_algae.up());
       SmartDashboard.putData("Arm down", m_algae.down());
       SmartDashboard.putData("Arm start", m_algae.start());
-      SmartDashboard.putData("Drive To Tag Right", new DriveToTagRight(m_swerveDrive));
-      SmartDashboard.putData("Drive To Tag Left", new DriveToTagLeft(m_swerveDrive));
+      //SmartDashboard.putData("Drive To Tag Right", new DriveToTagRight(m_swerveDrive));
+      //SmartDashboard.putData("Drive To Tag Left", new DriveToTagLeft(m_swerveDrive));
     m_swerveDrive.setDefaultCommand(
       !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngle);
 
