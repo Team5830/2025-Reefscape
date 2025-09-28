@@ -190,8 +190,8 @@ public class RobotContainer {
     joystick1.a().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.down()));
     joystick1.x().onTrue(new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
     joystick1.b().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.up()));
-    //joystick1.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
-    //joystick1.leftBumper().onTrue(new TroughScore(m_manip,m_Lights));
+    joystick1.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
+    joystick1.leftBumper().onTrue(new TroughScore(m_manip,m_Lights));
     joystick1.leftTrigger().onTrue(new DriveToTagLeft(m_swerveDrive));
     joystick1.rightTrigger().onTrue(new DriveToTagRight(m_swerveDrive));
 

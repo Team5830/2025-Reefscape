@@ -19,6 +19,7 @@
       "/SmartDashboard/LineupLeft": "Command",
       "/SmartDashboard/LineupRight": "Command",
       "/SmartDashboard/Motors": "Alerts",
+      "/SmartDashboard/PathPlanner": "Alerts",
       "/SmartDashboard/Retract": "Command",
       "/SmartDashboard/RetractChute": "Command",
       "/SmartDashboard/RetractClimber": "Command",
