@@ -9,11 +9,16 @@ import frc.robot.Constants.OperatorConstants;
 import swervelib.SwerveDrive;
 
 import java.io.File;
+import java.util.function.Consumer;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
+import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -58,11 +63,13 @@ public class RobotContainer {
    private final Algae m_algae = new Algae();
    private final Lights m_Lights = new Lights();
 
+
   //private final Pneumatics m_Pneumatics = new Pneumatics();
   
   
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
     NamedCommands.registerCommand("RunIntake", new IntakeCommand(m_manip, m_Lights));
     NamedCommands.registerCommand("BasicScore", new BasicScore(m_manip,m_Lights));
     NamedCommands.registerCommand("TroughScore", new TroughScore(m_manip,m_Lights));
@@ -72,12 +79,22 @@ public class RobotContainer {
     NamedCommands.registerCommand("Lv3", m_elevator.LVL3());
     NamedCommands.registerCommand("Trough", m_elevator.Trough());
     NamedCommands.registerCommand("AlgaeDown", new SequentialCommandGroup(m_algae.down(),m_Lights.green()));
-    NamedCommands.registerCommand("AlgaeUp", new SequentialCommandGroup(m_algae.start(),m_Lights.blue())); 
-
-    m_swerveDrive =  new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),"swerve"));
+    NamedCommands.registerCommand("AlgaeUp", new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
+    //NamedCommands.registerCommand("DriveToTagRight", new DriveToTagRight(m_swerveDrive)); 
+    //NamedCommands.registerCommand("DriveToTagLeft", new DriveToTagLeft(m_swerveDrive));
+    
+    
     // Autochooser must be setup after the named commands
     autoChooser = AutoBuilder.buildAutoChooser("backup");
-    
+    autoChooser.onChange((selectedOption) -> {
+      // This code will be executed whenever the selected option changes
+      PathPlannerAuto AutoPath = new PathPlannerAuto(selectedOption);
+      //m_swerveDrive.resetOdometry(AutoPath.getStartingPose());
+      m_swerveDrive.resetOdometry(new Pose2d(5.6,5.9,Rotation2d.fromDegrees(-125.6)));
+      System.out.println("Selected option: " + selectedOption);
+
+      // Perform actions based on the selected option
+    });
     //m_exampleSubsystem = new ExampleSubsystem();
     // Another option that allows you to specify the default auto by its name
     try {
@@ -94,15 +111,14 @@ public class RobotContainer {
         
 
     Command driveRobotOriented = m_swerveDrive.driveRobotRelative(
-      () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-      () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-      () -> joystick1.getRawAxis(4));
+      () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+      () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+      () -> -joystick1.getRawAxis(4));
 
      Command driveFieldOrientedDirectAngle = m_swerveDrive.driveCommand(
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
-        () -> MathUtil.applyDeadband(joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
-        () -> joystick1.getRawAxis(5),
-        () -> joystick1.getRawAxis(4));
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(0), Constants.controller.LEFT_X_DEADBAND),
+        () -> MathUtil.applyDeadband(-joystick1.getRawAxis(5), .01));
 
       Command driveFieldOrientedDirectAngleSim = m_swerveDrive.simDriveCommand(
         () -> MathUtil.applyDeadband(-joystick1.getRawAxis(1), Constants.controller.LEFT_Y_DEADBAND),
@@ -117,8 +133,10 @@ public class RobotContainer {
       SmartDashboard.putData("Arm up", m_algae.up());
       SmartDashboard.putData("Arm down", m_algae.down());
       SmartDashboard.putData("Arm start", m_algae.start());
+      //SmartDashboard.putData("Drive To Tag Right", new DriveToTagRight(m_swerveDrive));
+      //SmartDashboard.putData("Drive To Tag Left", new DriveToTagLeft(m_swerveDrive));
     m_swerveDrive.setDefaultCommand(
-      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngleSim);
+      !RobotBase.isSimulation() ? driveRobotOriented: driveFieldOrientedDirectAngle);
 
       // Configure the trigger bindings
     configureBindings();
@@ -153,8 +171,7 @@ public class RobotContainer {
       */
 
    
-    joystick1.leftTrigger().onTrue(new IntakeCommand(m_manip, m_Lights));
-    joystick1.rightTrigger().toggleOnTrue(new BasicScore(m_manip,m_Lights));
+    
 
     //joystick2.leftTrigger().toggleOnTrue(new IntakeCommand(m_manip));
     joystick2.leftTrigger().onTrue(new IntakeCommand(m_manip, m_Lights));
@@ -173,20 +190,14 @@ public class RobotContainer {
     joystick1.a().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.down()));
     joystick1.x().onTrue(new SequentialCommandGroup(m_algae.start(),m_Lights.blue()));
     joystick1.b().onTrue(new SequentialCommandGroup(m_Lights.green(),m_algae.up()));
-    //joystick1.y().onTrue(m_elevator.LVL2());
-    //joystick1.b().onTrue(m_elevator.LVL3());
     joystick1.rightBumper().onTrue(new BasicScore(m_manip,m_Lights));
-
-    //joystick2.back().onTrue(new ExtendChute(m_Pneumatics));
-    //joystick2.start().onTrue(new ExtendClimber (m_Pneumatics));
-
     joystick1.leftBumper().onTrue(new TroughScore(m_manip,m_Lights));
+    joystick1.leftTrigger().onTrue(new DriveToTagLeft(m_swerveDrive));
+    joystick1.rightTrigger().onTrue(new DriveToTagRight(m_swerveDrive));
 
   
     SmartDashboard.putData("Trough", m_elevator.Trough());
     SmartDashboard.putData("Intake", m_elevator.Intake());
-    SmartDashboard.putData("LineupLeft", m_swerveDrive.driveToTagLeft());
-    SmartDashboard.putData("LineupRight", m_swerveDrive.driveToTagRight());
     ///SmartDashboard.putData("ExtendClimber", new ExtendClimber(m_Pneumatics));
     //SmartDashboard.putData("RetractClimber", new RetractClimber(m_Pneumatics));
     //SmartDashboard.putData("ExtendChute", new ExtendChute(m_Pneumatics));
@@ -205,8 +216,12 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    
-    return autoChooser.getSelected();
+
+    Command selected = autoChooser.getSelected();
+    //String autoName = autoChooser.getSelected().getName();
+    //PathPlannerAuto AutoPath = new PathPlannerAuto(autoName);
+   // m_swerveDrive.resetOdometry(AutoPath.getStartingPose());
+    return selected;
     
   }
 }

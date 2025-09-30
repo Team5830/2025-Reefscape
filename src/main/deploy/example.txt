@@ -1,3 +1,9 @@
 Files placed in this directory will be deployed to the RoboRIO into the
 'deploy' directory in the home folder. Use the 'Filesystem.getDeployDirectory' wpilib function
 to get a proper path relative to the deploy directory.
+
+
+
+
+
+Robot Coords: 5.6, 5.9, -125.6
